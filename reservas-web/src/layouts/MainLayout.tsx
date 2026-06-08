@@ -43,6 +43,24 @@ export default function MainLayout() {
         .view-scrollbar::-webkit-scrollbar-thumb:hover {
           background: #3f3f46;
         }
+
+        .layout-content {
+          flex: 1;
+          max-width: 1280px;
+          width: 100%;
+          margin-left: auto;
+          margin-right: auto;
+          padding: 32px;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        }
+        @media (max-width: 767px) {
+          .layout-content {
+            padding: 24px 16px;
+          }
+        }
       `}</style>
       
       {/* Sidebar - Mantiene su estado y se acopla al flujo */}
@@ -77,20 +95,7 @@ export default function MainLayout() {
             flexDirection: "column"
           }}
         >
-          <div 
-            style={{
-              flex: 1,
-              maxWidth: "1280px", // max-w-7xl
-              width: "100%",
-              marginLeft: "auto",
-              marginRight: "auto",
-              padding: window.innerWidth < 768 ? "24px 16px" : "32px",
-              boxSizing: "border-box",
-              display: "flex",
-              flexDirection: "column",
-              gap: "24px" // space-y-6 alternativo
-            }}
-          >
+          <div className="layout-content">
             
             {/* Aquí se inyectan dinámicamente las páginas del panel */}
             <Outlet />

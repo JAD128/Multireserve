@@ -33,8 +33,10 @@ export default function LoginPage() {
 
       if (userData?.role === "ADMIN") {
         navigate("/admin/dashboard");
+      } else if (userData?.role === "EMPLOYEE") {
+        navigate("/employee/dashboard");
       } else {
-        navigate("/admin/catalog");
+        navigate("/client/catalog");
       }
     } catch (error) {
       console.error(error);

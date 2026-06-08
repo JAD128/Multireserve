@@ -7,6 +7,7 @@ export interface User {
   fullName: string;
   email: string;
   role: "ADMIN" | "CLIENT" | "EMPLOYEE";
+  businessId?: number | null;
 }
 
 // Interfaz para las credenciales que espera el backend

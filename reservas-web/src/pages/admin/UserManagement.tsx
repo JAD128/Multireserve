@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { 
   Users, Plus, Search, ShieldCheck, UserCog, User, 
-  Mail, Shield, X, Edit2, Trash2 
+  Mail, Shield, X, Edit2, Trash2, Building2
 } from "lucide-react";
 import toast from "react-hot-toast";
+import ConfirmModal from "../../components/ConfirmModal";
+import api from "../../api/axios";
 
 // 🌟 Importamos todas las funciones necesarias conectadas al backend
 import { 
@@ -19,6 +21,8 @@ interface UserSystem {
   email: string;
   role: "ADMIN" | "EMPLOYEE" | "CLIENT";
   password?: string;
+  businessId?: number | null;
+  businessName?: string | null;
 }
 
 export default function UserManagement() {
@@ -30,12 +34,15 @@ export default function UserManagement() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [focusedRow, setFocusedRow] = useState<number | null>(null);
   const [hoveredAction, setHoveredAction] = useState<string | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
 
   // Estados del Formulario
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<"ADMIN" | "EMPLOYEE" | "CLIENT">("EMPLOYEE");
+  const [businessId, setBusinessId] = useState<number | null>(null);
+  const [businesses, setBusinesses] = useState<{ id: number; name: string }[]>([]);
 
   // 🌟 Lectura inicial directa de la base de datos
   const fetchUsers = async () => {
@@ -50,6 +57,7 @@ export default function UserManagement() {
 
   useEffect(() => {
     fetchUsers();
+    api.get("/businesses").then(r => setBusinesses(r.data)).catch(() => {});
   }, []);
 
   // Filtrado predictivo en barra de búsqueda
@@ -66,6 +74,7 @@ export default function UserManagement() {
     setEmail("");
     setPassword("");
     setRole("EMPLOYEE");
+    setBusinessId(null);
     setIsModalOpen(true);
   };
 
@@ -76,20 +85,26 @@ export default function UserManagement() {
     setEmail(user.email);
     setPassword(""); 
     setRole(user.role);
+    setBusinessId(user.businessId ?? null);
     setIsModalOpen(true);
   };
 
   // 🌟 ELIMINAR CONECTADO DIRECTO AL BACKEND
   const handleDeleteUser = async (id: number, name: string) => {
-    if (window.confirm(`¿Estás completamente seguro de que deseas eliminar a ${name}?`)) {
-      try {
-        await deleteUserFromAdmin(id); // Ejecuta el DELETE en Spring Boot
-        setUsers(users.filter(user => user.id !== id)); // Limpia el estado de la UI
-        toast.success("Usuario eliminado de la base de datos.");
-      } catch (error) {
-        console.error(error);
-        toast.error("Error al intentar eliminar el usuario en el servidor.");
-      }
+    setDeleteConfirm({ id, name });
+  };
+
+  const executeDeleteUser = async () => {
+    if (!deleteConfirm) return;
+    const { id } = deleteConfirm;
+    setDeleteConfirm(null);
+    try {
+      await deleteUserFromAdmin(id);
+      setUsers(users.filter(user => user.id !== id));
+      toast.success("Usuario eliminado de la base de datos.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Error al intentar eliminar el usuario en el servidor.");
     }
   };
 
@@ -106,7 +121,8 @@ export default function UserManagement() {
       fullName,
       email,
       role,
-      ...(password && { password }) 
+      ...(password && { password }),
+      ...(role === "EMPLOYEE" ? { businessId } : { businessId: null }),
     };
 
     try {
@@ -196,6 +212,7 @@ export default function UserManagement() {
                 <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600 }}>Nombre Completo</th>
                 <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600 }}>Identificador Digital (Email)</th>
                 <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "center" }}>Rol de Acceso</th>
+                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "center" }}>Negocio</th>
                 <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "center" }}>Acciones</th>
               </tr>
             </thead>
@@ -217,17 +234,27 @@ export default function UserManagement() {
                       <td style={{ padding: "16px 20px", color: "#71717a", fontFamily: "monospace" }}>#{user.id}</td>
                       <td style={{ padding: "16px 20px", color: "#ffffff", fontWeight: 600 }}>{user.fullName}</td>
                       <td style={{ padding: "16px 20px", color: "#e4e4e7" }}>{user.email}</td>
-                      <td style={{ padding: "16px 20px", textAlign: "center" }}>
-                        <span style={{
-                          padding: "4px 10px", borderRadius: "9999px", fontSize: "11px", fontWeight: 700,
-                          backgroundColor: roleConfig.bg, color: roleConfig.color, border: roleConfig.border,
-                          display: "inline-flex", alignItems: "center", gap: "6px"
-                        }}>
-                          {roleConfig.icon}
-                          {roleConfig.text}
-                        </span>
-                      </td>
-                      <td style={{ padding: "16px 20px", textAlign: "center" }}>
+                        <td style={{ padding: "16px 20px", textAlign: "center" }}>
+                          <span style={{
+                            padding: "4px 10px", borderRadius: "9999px", fontSize: "11px", fontWeight: 700,
+                            backgroundColor: roleConfig.bg, color: roleConfig.color, border: roleConfig.border,
+                            display: "inline-flex", alignItems: "center", gap: "6px"
+                          }}>
+                            {roleConfig.icon}
+                            {roleConfig.text}
+                          </span>
+                        </td>
+                        <td style={{ padding: "16px 20px", textAlign: "center" }}>
+                          {user.businessName ? (
+                            <span style={{ fontSize: "12px", color: "#a1a1aa", display: "flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
+                              <Building2 size={12} />
+                              {user.businessName}
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: "12px", color: "#52525b" }}>—</span>
+                          )}
+                        </td>
+                        <td style={{ padding: "16px 20px", textAlign: "center" }}>
                         <div style={{ display: "flex", gap: "10px", justifyContent: "center", alignItems: "center" }}>
                           <button
                             onClick={() => handleOpenEditModal(user)}
@@ -264,7 +291,7 @@ export default function UserManagement() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={5} style={{ padding: "32px", textAlign: "center", color: "#71717a" }}>
+                  <td colSpan={6} style={{ padding: "32px", textAlign: "center", color: "#71717a" }}>
                     No se encontraron usuarios que coincidan con los criterios de búsqueda.
                   </td>
                 </tr>
@@ -327,7 +354,7 @@ export default function UserManagement() {
 
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                 <label style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }} htmlFor="role">Rol Asignado</label>
-                <select id="role" name="role" value={role} onChange={(e) => setRole(e.target.value as any)}
+                <select id="role" name="role" value={role} onChange={(e) => { setRole(e.target.value as any); if (e.target.value !== "EMPLOYEE") setBusinessId(null); }}
                   style={{ width: "100%", backgroundColor: "#141414", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "8px", padding: "10px 12px", color: "#fff", fontSize: "14px", cursor: "pointer" }}
                 >
                   <option value="EMPLOYEE">Empleado / Socio Comercial</option>
@@ -335,6 +362,20 @@ export default function UserManagement() {
                   <option value="CLIENT">Cliente (Registro Manual)</option>
                 </select>
               </div>
+
+              {role === "EMPLOYEE" && (
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <label style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }}>Negocio Asignado</label>
+                  <select value={businessId ?? ""} onChange={(e) => setBusinessId(e.target.value ? Number(e.target.value) : null)}
+                    style={{ width: "100%", backgroundColor: "#141414", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "8px", padding: "10px 12px", color: "#fff", fontSize: "14px", cursor: "pointer" }}
+                  >
+                    <option value="">Sin negocio asignado</option>
+                    {businesses.map(b => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <button type="submit"
                 style={{
@@ -349,6 +390,15 @@ export default function UserManagement() {
         </div>
       )}
 
+      <ConfirmModal
+        open={deleteConfirm !== null}
+        title="Eliminar usuario"
+        message={`¿Estás completamente seguro de que deseas eliminar a ${deleteConfirm?.name}?`}
+        confirmLabel="Eliminar"
+        confirmColor="#ef4444"
+        onConfirm={executeDeleteUser}
+        onCancel={() => setDeleteConfirm(null)}
+      />
     </div>
   );
 }

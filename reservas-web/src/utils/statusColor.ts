@@ -1,28 +1,31 @@
-export type ReservationStatus = "PENDING" | "CONFIRMED" | "CANCELLED";
+export type ReservationStatus = "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
 
-/**
- * Retorna las clases de Tailwind CSS correspondientes al estado de la reserva
- * para renderizar Badges unificados con estética opaca/vidrio moderna.
- */
-export const getStatusBadgeStyles = (status: ReservationStatus): string => {
-  switch (status) {
-    case "CONFIRMED":
-      return "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
-    case "CANCELLED":
-      return "bg-rose-500/10 text-rose-400 border border-rose-500/20";
-    case "PENDING":
-    default:
-      return "bg-amber-500/10 text-amber-400 border border-amber-500/20";
-  }
+const statusInlineStyles: Record<string, { bg: string; text: string; border: string }> = {
+  CONFIRMED: { bg: "rgba(16, 185, 129, 0.1)", text: "#34d399", border: "rgba(16, 185, 129, 0.2)" },
+  COMPLETED: { bg: "rgba(59, 130, 246, 0.1)", text: "#60a5fa", border: "rgba(59, 130, 246, 0.2)" },
+  CANCELLED: { bg: "rgba(244, 63, 94, 0.1)", text: "#fb7185", border: "rgba(244, 63, 94, 0.2)" },
+  PENDING: { bg: "rgba(234, 179, 8, 0.1)", text: "#fbbf24", border: "rgba(234, 179, 8, 0.2)" },
 };
 
-/**
- * Retorna la traducción directa del estado al español.
- */
+export const getStatusBadgeStyles = (status: ReservationStatus): string => {
+  return `bg-${status.toLowerCase()} text-${status.toLowerCase()} border-${status.toLowerCase()}`;
+};
+
+export const getStatusBadgeStyle = (status: ReservationStatus): React.CSSProperties => {
+  const s = statusInlineStyles[status] || statusInlineStyles.PENDING;
+  return {
+    backgroundColor: s.bg,
+    color: s.text,
+    border: `1px solid ${s.border}`,
+  };
+};
+
 export const getStatusText = (status: ReservationStatus): string => {
   switch (status) {
     case "CONFIRMED":
       return "Confirmada";
+    case "COMPLETED":
+      return "Completada";
     case "CANCELLED":
       return "Cancelada";
     case "PENDING":

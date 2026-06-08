@@ -12,6 +12,10 @@ public class UserResponse {
 
     private Role role;
 
+    private Long businessId;
+
+    private String businessName;
+
     public Long getId() {
         return id;
     }
@@ -28,6 +32,14 @@ public class UserResponse {
         return role;
     }
 
+    public Long getBusinessId() {
+        return businessId;
+    }
+
+    public String getBusinessName() {
+        return businessName;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -42,5 +54,13 @@ public class UserResponse {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public void setBusinessId(Long businessId) {
+        this.businessId = businessId;
+    }
+
+    public void setBusinessName(String businessName) {
+        this.businessName = businessName;
     }
 }

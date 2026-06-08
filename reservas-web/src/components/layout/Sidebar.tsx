@@ -7,6 +7,7 @@ import {
   CalendarCheck,
   BarChart3,
   LogOut,
+  PlusCircle,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -29,7 +30,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
   // Configuración de menús alineada con las rutas de la app
   const menuConfig = {
     ADMIN: [
-      { name: "Dashboard", path: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
+      { name: "Panel de Control", path: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
       { name: "Usuarios", path: "/admin/users", icon: <Users size={18} /> },
       { name: "Negocios", path: "/admin/businesses", icon: <Store size={18} /> },
       { name: "Recursos", path: "/admin/resources", icon: <Layers size={18} /> },
@@ -37,14 +38,14 @@ export default function Sidebar({ isOpen }: SidebarProps) {
       { name: "Reportes", path: "/admin/reports", icon: <BarChart3 size={18} /> },
     ],
     EMPLOYEE: [
-      { name: "Dashboard", path: "/employee/dashboard", icon: <LayoutDashboard size={18} /> },
+      { name: "Panel de Control", path: "/employee/dashboard", icon: <LayoutDashboard size={18} /> },
       { name: "Recursos", path: "/employee/resources", icon: <Layers size={18} /> },
       { name: "Reservas", path: "/employee/reservations", icon: <CalendarCheck size={18} /> },
+      { name: "Nueva Reserva", path: "/employee/create-reservation", icon: <PlusCircle size={18} /> },
     ],
     CLIENT: [
       { name: "Catálogo", path: "/client/catalog", icon: <Store size={18} /> },
       { name: "Mis Reservas", path: "/client/my-reservations", icon: <CalendarCheck size={18} /> },
-      { name: "Mi Perfil", path: "/client/profile", icon: <Users size={18} /> },
     ],
   };
 

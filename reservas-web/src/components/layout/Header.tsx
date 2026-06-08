@@ -89,7 +89,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               MultiReserve
             </span>
             <span style={{ fontSize: "10px", color: "#71717a", marginTop: "2px" }}>
-              Smart Booking
+              Reservas Inteligentes
             </span>
           </div>
         </div>

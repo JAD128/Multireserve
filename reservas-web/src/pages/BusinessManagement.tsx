@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import { getBusinesses, toggleBusinessStatus as toggleStatusApi, deleteBusiness as deleteBusinessApi } from "../services/businessService";
+import toast from "react-hot-toast";
 import {
   Store,
   Plus,
@@ -14,6 +15,7 @@ import {
   Layers,
   CalendarCheck
 } from "lucide-react";
+import ConfirmModal from "../components/ConfirmModal";
 
 interface Business {
   id: number;
@@ -43,6 +45,7 @@ export default function BusinessManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [createHover, setCreateHover] = useState(false);
   const [actionHover, setActionHover] = useState<{ id: number; btn: string } | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
 
   // =====================================================================
   // EFECTO: Carga de negocios reales desde el Backend
@@ -50,15 +53,8 @@ export default function BusinessManagement() {
   const fetchBusinesses = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
-
-      const response = await axios.get("http://localhost:8080/api/businesses", {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-
-      setBusinesses(response.data || []);
+      const data = await getBusinesses();
+      setBusinesses(data || []);
       setError(null);
     } catch (err: any) {
       console.error("Error al cargar los negocios:", err);
@@ -77,17 +73,12 @@ export default function BusinessManagement() {
   // =====================================================================
   const handleToggleActive = async (id: number, currentStatus: boolean) => {
     try {
-      const token = localStorage.getItem("token");
-      await axios.patch(`http://localhost:8080/api/businesses/${id}/toggle-active`, null, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      
+      await toggleStatusApi(id);
+      toast.success(currentStatus ? "Negocio desactivado" : "Negocio activado");
       setBusinesses(businesses.map(b => b.id === id ? { ...b, active: !currentStatus } : b));
     } catch (err) {
       console.error("Error al cambiar estado:", err);
-      alert("No se pudo cambiar el estado del establecimiento.");
+      toast.error("No se pudo cambiar el estado del establecimiento.");
     }
   };
 
@@ -95,19 +86,20 @@ export default function BusinessManagement() {
   // MANEJADOR: Eliminar un negocio de la Base de Datos
   // =====================================================================
   const handleDelete = async (id: number, name: string) => {
-    if (window.confirm(`¿Estás seguro de que deseas eliminar el negocio "${name}"?`)) {
-      try {
-        const token = localStorage.getItem("token");
-        await axios.delete(`http://localhost:8080/api/businesses/${id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-        setBusinesses(businesses.filter(b => b.id !== id));
-      } catch (err) {
-        console.error("Error al eliminar el negocio:", err);
-        alert("Hubo un error al intentar eliminar el establecimiento.");
-      }
+    setDeleteConfirm({ id, name });
+  };
+
+  const executeDelete = async () => {
+    if (!deleteConfirm) return;
+    const { id } = deleteConfirm;
+    setDeleteConfirm(null);
+    try {
+      await deleteBusinessApi(id);
+      toast.success("Negocio eliminado");
+      setBusinesses(businesses.filter(b => b.id !== id));
+    } catch (err) {
+      console.error("Error al eliminar el negocio:", err);
+      toast.error("Hubo un error al intentar eliminar el establecimiento.");
     }
   };
 
@@ -285,7 +277,7 @@ export default function BusinessManagement() {
                   <span style={{ fontSize: "11px", color: "#71717a", display: "block", marginBottom: "2px" }}>Recursos</span>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", fontWeight: 700, color: "#ffffff" }}>
                     <Layers size={14} style={{ color: "#3b82f6" }} />
-                    <span>{business.totalResources || 0} items</span>
+                    <span>{business.totalResources || 0}</span>
                   </div>
                 </div>
 
@@ -374,6 +366,15 @@ export default function BusinessManagement() {
           ))}
         </div>
       )}
+      <ConfirmModal
+        open={deleteConfirm !== null}
+        title="Eliminar negocio"
+        message={`¿Estás seguro de que deseas eliminar el negocio "${deleteConfirm?.name}"?`}
+        confirmLabel="Eliminar"
+        confirmColor="#ef4444"
+        onConfirm={executeDelete}
+        onCancel={() => setDeleteConfirm(null)}
+      />
     </div>
   );
 }

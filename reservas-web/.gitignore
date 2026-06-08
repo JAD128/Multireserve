@@ -18,3 +18,4 @@ reservas-web/.env
 *.ntvs*
 *.njsproj
 *.sln
+node_modules

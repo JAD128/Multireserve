@@ -69,7 +69,8 @@ public class AuthServiceImpl
                                 token,
                                 user.getFullName(),
                                 user.getEmail(),
-                                user.getRole().name());
+                                user.getRole().name(),
+                                user.getBusiness() != null ? user.getBusiness().getId() : null);
         }
 
         // =========================
@@ -102,6 +103,7 @@ public class AuthServiceImpl
                                 token,
                                 user.getFullName(),
                                 user.getEmail(),
-                                user.getRole().name());
+                                user.getRole().name(),
+                                user.getBusiness() != null ? user.getBusiness().getId() : null);
         }
 }

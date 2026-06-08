@@ -6,6 +6,7 @@ public class AuthResponse {
     private String fullName;
     private String email;
     private String role;
+    private Long businessId;
 
     public AuthResponse() {
     }
@@ -14,12 +15,14 @@ public class AuthResponse {
             String token,
             String fullName,
             String email,
-            String role) {
+            String role,
+            Long businessId) {
 
         this.token = token;
         this.fullName = fullName;
         this.email = email;
         this.role = role;
+        this.businessId = businessId;
     }
 
     public String getToken() {
@@ -52,5 +55,13 @@ public class AuthResponse {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Long getBusinessId() {
+        return businessId;
+    }
+
+    public void setBusinessId(Long businessId) {
+        this.businessId = businessId;
     }
 }

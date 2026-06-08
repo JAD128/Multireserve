@@ -1,115 +1,150 @@
 import { useReservations } from "../hooks/useReservations";
-import { Calendar, Clock, MapPin, Layers, AlertCircle, CalendarX } from "lucide-react";
-import { formatDate } from "../utils/formatDate"; 
+import { Calendar, Clock, Layers, AlertCircle, CalendarX, XCircle } from "lucide-react";
+import { formatDate } from "../utils/formatDate";
 import { formatCurrency } from "../utils/formatCurrency";
-import { getStatusBadgeStyles, getStatusText, type ReservationStatus } from "../utils/statusColor";
-
-// ✅ TIPADO CORREGIDO: Coincide exactamente con las propiedades del hook useReservations
-interface Reservation {
-  id: number;
-  businessName?: string; 
-  resourceName: string;
-  resourceType: string;
-  city?: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  status: ReservationStatus;
-  pricePaid?: number; // ✅ Cambiado a opcional para solucionar el error 2345
-}
+import { getStatusBadgeStyle, getStatusText, type ReservationStatus } from "../utils/statusColor";
+import toast from "react-hot-toast";
+import { useState } from "react";
+import ConfirmModal from "../components/ConfirmModal";
 
 export default function ClientReservations() {
-  const { reservations, loading } = useReservations();
+  const { reservations, loading, updateReservationStatus } = useReservations();
+  const [cancelTarget, setCancelTarget] = useState<number | null>(null);
+
+  const handleCancel = async (id: number) => {
+    setCancelTarget(id);
+  };
+
+  const executeCancel = async () => {
+    if (!cancelTarget) return;
+    try {
+      await updateReservationStatus(cancelTarget, "CANCELLED");
+      toast.success("Reserva cancelada con éxito");
+    } catch {
+      toast.error("Error al cancelar la reserva");
+    } finally {
+      setCancelTarget(null);
+    }
+  };
 
   if (loading) {
     return (
-      <div className="flex flex-col justify-center items-center py-24 text-blue-500 gap-3">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500"></div>
-        <span className="text-sm text-slate-400 font-medium">Cargando tus reservas...</span>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", gap: "16px" }}>
+        <style>{`@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}`}</style>
+        <div style={{ width: "40px", height: "40px", borderRadius: "50%", border: "3px solid rgba(37, 99, 235, 0.1)", borderTopColor: "#2563eb", animation: "spin 0.8s linear infinite" }} />
+        <span style={{ fontSize: "14px", color: "#a1a1aa", fontWeight: 500 }}>Cargando tus reservas...</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl font-extrabold text-white tracking-tight">
+    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#ffffff", margin: 0, letterSpacing: "-0.5px" }}>
           Mis Reservas
         </h1>
-        <p className="text-slate-400 mt-2 text-sm">
+        <p style={{ fontSize: "14px", color: "#a1a1aa", margin: 0 }}>
           Monitorea el estado de tus solicitudes de reserva, horarios y detalles de asistencia.
         </p>
       </div>
 
       {(!reservations || reservations.length === 0) ? (
-        <div className="text-center py-16 bg-slate-900 border border-slate-800/80 rounded-2xl max-w-xl mx-auto p-8 flex flex-col items-center gap-3 shadow-xl">
-          <CalendarX size={44} className="text-slate-600" />
-          <p className="text-lg font-bold text-slate-300">Aún no tienes reservas</p>
-          <p className="text-sm text-slate-500 max-w-sm">
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 20px", gap: "12px", backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "16px", maxWidth: "500px", margin: "0 auto" }}>
+          <CalendarX size={44} style={{ color: "#52525b" }} />
+          <p style={{ fontSize: "16px", fontWeight: 700, color: "#a1a1aa", margin: 0 }}>Aún no tienes reservas</p>
+          <p style={{ fontSize: "13px", color: "#71717a", margin: 0, textAlign: "center" }}>
             Explora nuestro catálogo de establecimientos y agenda tu primer recurso en pocos clics.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {reservations.map((res: Reservation) => (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: "20px" }}>
+          {reservations.map((res) => (
             <div
               key={res.id}
-              className="bg-slate-900 border border-slate-800/80 rounded-2xl shadow-xl shadow-slate-950/20 p-6 flex flex-col justify-between gap-5 relative overflow-hidden group hover:border-slate-700/80 transition-all duration-300"
+              style={{ backgroundColor: "rgba(23, 23, 23, 0.6)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "16px", padding: "24px", display: "flex", flexDirection: "column", gap: "16px", transition: "border-color 0.2s" }}
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.1)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.04)"; }}
             >
-              <div className="flex justify-between items-start gap-4">
-                <div className="space-y-1">
-                  <h2 className="text-lg font-bold text-white tracking-tight line-clamp-1 group-hover:text-blue-400 transition-colors">
-                    {res.businessName || "Establecimiento"}
-                  </h2>
-                  <div className="flex items-center gap-1 text-xs text-slate-400">
-                    <MapPin size={12} className="text-slate-500" />
-                    <span>{res.city || "Nariño"}</span>
-                  </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                  <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#ffffff", margin: 0 }}>{res.businessName || "Establecimiento"}</h2>
+                  <span style={{ fontSize: "12px", color: "#a1a1aa" }}>{res.userName || "Nariño"}</span>
                 </div>
-
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${getStatusBadgeStyles(res.status)}`}>
-                  {getStatusText(res.status)}
+                <span style={{
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px",
+                  padding: "3px 10px",
+                  borderRadius: "9999px",
+                  whiteSpace: "nowrap",
+                  ...getStatusBadgeStyle(res.status as ReservationStatus)
+                }}>
+                  {getStatusText(res.status as ReservationStatus)}
                 </span>
               </div>
 
-              <div className="bg-slate-950/50 border border-slate-800/40 rounded-xl p-4 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-medium text-slate-200">
-                  <Layers size={16} className="text-blue-500" />
+              <div style={{ backgroundColor: "rgba(0, 0, 0, 0.3)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "12px", padding: "16px", display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "14px", fontWeight: 500, color: "#e4e4e7" }}>
+                  <Layers size={16} style={{ color: "#3b82f6" }} />
                   <span>{res.resourceName}</span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-normal">
+                  <span style={{ fontSize: "11px", padding: "2px 8px", borderRadius: "4px", backgroundColor: "rgba(255, 255, 255, 0.04)", color: "#a1a1aa", fontWeight: 400 }}>
                     {res.resourceType === "COURT" ? "Cancha" : res.resourceType === "TABLE" ? "Mesa" : "Salón"}
                   </span>
                 </div>
-
-                <div className="pt-2 border-t border-slate-800/60 grid grid-cols-2 gap-3 text-xs text-slate-400 font-medium">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar size={14} className="text-slate-500" />
-                    <span>{formatDate(res.date)}</span>
+                <div style={{ paddingTop: "12px", borderTop: "1px solid rgba(255, 255, 255, 0.04)", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "13px", color: "#a1a1aa", fontWeight: 500 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <Calendar size={14} style={{ color: "#52525b" }} />
+                    <span>{formatDate(res.reservationDate)}</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock size={14} className="text-slate-500" />
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <Clock size={14} style={{ color: "#52525b" }} />
                     <span>{res.startTime} - {res.endTime}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-1 text-xs font-medium">
-                <div className="text-slate-400">
-                  {/* ✅ PROTECCIÓN: Si el valor es undefined, pasamos 0 al formateador */}
-                  Valor total: <span className="text-white font-bold">{formatCurrency(res.pricePaid || 0)}</span>
-                </div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "4px", fontSize: "13px", fontWeight: 500 }}>
+                <span style={{ color: "#a1a1aa" }}>
+                  Valor total: <span style={{ color: "#ffffff", fontWeight: 700 }}>{formatCurrency(res.amount || 0)}</span>
+                </span>
 
-                {res.status === "PENDING" && (
-                  <div className="flex items-center gap-1 text-amber-500 font-semibold text-[11px]">
-                    <AlertCircle size={12} />
-                    <span>Espera confirmación</span>
+                {res.status === "PENDING" ? (
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "4px", color: "#eab308", fontWeight: 600, fontSize: "11px" }}>
+                      <AlertCircle size={12} />
+                      <span>Espera confirmación</span>
+                    </div>
+                    <button
+                      onClick={() => handleCancel(res.id)}
+                      style={{ padding: "6px", backgroundColor: "rgba(0, 0, 0, 0.4)", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "8px", color: "#a1a1aa", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+                      title="Cancelar reserva"
+                    >
+                      <XCircle size={14} />
+                    </button>
                   </div>
-                )}
+                ) : res.status === "CONFIRMED" ? (
+                  <span style={{ color: "#10b981", fontWeight: 600, fontSize: "11px" }}>Aprobada</span>
+                ) : res.status === "COMPLETED" ? (
+                  <span style={{ color: "#3b82f6", fontWeight: 600, fontSize: "11px" }}>Completada</span>
+                ) : res.status === "CANCELLED" ? (
+                  <span style={{ color: "#f87171", fontWeight: 600, fontSize: "11px" }}>Cancelada</span>
+                ) : null}
               </div>
             </div>
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        open={cancelTarget !== null}
+        title="Cancelar reserva"
+        message="¿Estás seguro de que deseas cancelar esta reserva?"
+        confirmLabel="Cancelar reserva"
+        confirmColor="#ef4444"
+        onConfirm={executeCancel}
+        onCancel={() => setCancelTarget(null)}
+      />
     </div>
   );
 }

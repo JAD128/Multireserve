@@ -4,8 +4,6 @@ import toast from "react-hot-toast";
 import { 
   CalendarCheck, 
   Search, 
-  Check, 
-  X, 
   Eye, 
   Clock, 
   User,
@@ -13,7 +11,8 @@ import {
   Building,
   Layers,
   Calendar,
-  ShieldCheck
+  ShieldCheck,
+  X,
 } from "lucide-react";
 
 // Sincronizado exactamente con las propiedades de ReservationResponse.java
@@ -29,7 +28,7 @@ interface Reservation {
   startTime: string;       // HH:mm:ss o HH:mm
   endTime: string;         // HH:mm:ss o HH:mm
   amount: number | null;   // Mapeado desde Double de Java
-  status: "CONFIRMED" | "PENDING" | "CANCELLED";
+  status: "CONFIRMED" | "PENDING" | "CANCELLED" | "COMPLETED";
   userId: number | null;
   userEmail: string | null;
   createdAt: string | null; // Instant de Java (ISO String)
@@ -67,37 +66,11 @@ export default function ReservationManagement() {
   }, []);
 
   // Actualización de estado persistente y segura
-  const updateStatus = async (id: number, newStatus: "CONFIRMED" | "CANCELLED") => {
-    const actionText = newStatus === "CONFIRMED" ? "confirmar" : "cancelar";
-    if (!window.confirm(`¿Estás seguro de que deseas ${actionText} esta reserva?`)) {
-      return;
-    }
-
-    try {
-      await api.patch(`/reservations/${id}/status`, null, {
-        params: { value: newStatus }
-      });
-      
-      // Actualización reactiva e inmediata de la UI local
-      setReservations(prev => 
-        prev.map(res => res.id === id ? { ...res, status: newStatus } : res)
-      );
-
-      // Si el modal está abierto viendo esta misma reserva, actualizamos su estado también
-      if (selectedReservation && selectedReservation.id === id) {
-        setSelectedReservation(prev => prev ? { ...prev, status: newStatus } : null);
-      }
-
-      toast.success(`Reserva ${newStatus === "CONFIRMED" ? "confirmada" : "cancelada"} con éxito`);
-    } catch (err: any) {
-      console.error("Error al actualizar estado en el servidor:", err);
-      const backendMessage = err.response?.data?.message || "No se pudo actualizar la reserva";
-      toast.error(backendMessage);
-    }
-  };
+  const [filterStatus, setFilterStatus] = useState<string>("ALL");
 
   // Filtrado reactivo multivariable
   const filteredReservations = reservations.filter(r => {
+    if (filterStatus !== "ALL" && r.status !== filterStatus) return false;
     const client = (r.customerName || r.userName || "").toLowerCase();
     const resource = (r.resourceName || "").toLowerCase();
     const business = (r.businessName || "").toLowerCase();
@@ -112,6 +85,8 @@ export default function ReservationManagement() {
         return { text: "Confirmada", color: "#34d399", bg: "rgba(16, 185, 129, 0.1)", border: "1px solid rgba(16, 185, 129, 0.15)" };
       case "PENDING":
         return { text: "Pendiente", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.15)" };
+      case "COMPLETED":
+        return { text: "Completada", color: "#818cf8", bg: "rgba(99, 102, 241, 0.1)", border: "1px solid rgba(99, 102, 241, 0.15)" };
       default:
         return { text: "Cancelada", color: "#f87171", bg: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.15)" };
     }
@@ -173,6 +148,33 @@ export default function ReservationManagement() {
             style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "8px", padding: "12px 12px 12px 42px", color: "#ffffff", fontSize: "14px", outline: "none", boxSizing: "border-box" }}
           />
         </div>
+      </div>
+
+      {/* ─── FILTROS POR ESTADO ─── */}
+      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        {["ALL", "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"].map((s) => {
+          const active = filterStatus === s;
+          const labels: Record<string, string> = { ALL: "Todas", PENDING: "Pendientes", CONFIRMED: "Confirmadas", COMPLETED: "Completadas", CANCELLED: "Canceladas" };
+          return (
+            <button
+              key={s}
+              onClick={() => setFilterStatus(s)}
+              style={{
+                padding: "8px 16px",
+                borderRadius: "9999px",
+                border: active ? "1px solid rgba(37, 99, 235, 0.4)" : "1px solid rgba(255,255,255,0.06)",
+                backgroundColor: active ? "rgba(37, 99, 235, 0.15)" : "rgba(255,255,255,0.03)",
+                color: active ? "#60a5fa" : "#a1a1aa",
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: "pointer",
+                transition: "all 0.15s",
+              }}
+            >
+              {labels[s]}
+            </button>
+          );
+        })}
       </div>
 
       {/* ─── TABLA DE RESERVAS ─── */}
@@ -249,36 +251,12 @@ export default function ReservationManagement() {
                       {/* Acciones */}
                       <td style={{ padding: "16px 20px" }}>
                         <div style={{ display: "flex", gap: "6px", justifyContent: "center" }}>
-                          {res.status === "PENDING" && (
-                            <>
-                              <button
-                                onClick={() => updateStatus(res.id, "CONFIRMED")}
-                                onMouseEnter={() => setActionHover({ row: res.id, btn: "approve" })}
-                                onMouseLeave={() => setActionHover(null)}
-                                style={{ background: "none", border: "1px solid rgba(16, 185, 129, 0.2)", cursor: "pointer", padding: "6px", borderRadius: "6px", backgroundColor: actionHover?.row === res.id && actionHover?.btn === "approve" ? "rgba(16, 185, 129, 0.15)" : "rgba(16, 185, 129, 0.04)", color: "#34d399", transition: "all 0.15s" }}
-                                title="Confirmar Reserva"
-                              >
-                                <Check size={14} />
-                              </button>
-
-                              <button
-                                onClick={() => updateStatus(res.id, "CANCELLED")}
-                                onMouseEnter={() => setActionHover({ row: res.id, btn: "reject" })}
-                                onMouseLeave={() => setActionHover(null)}
-                                style={{ background: "none", border: "1px solid rgba(239, 68, 68, 0.2)", cursor: "pointer", padding: "6px", borderRadius: "6px", backgroundColor: actionHover?.row === res.id && actionHover?.btn === "reject" ? "rgba(239, 68, 68, 0.15)" : "rgba(239, 68, 68, 0.04)", color: "#f87171", transition: "all 0.15s" }}
-                                title="Cancelar Reserva"
-                              >
-                                <X size={14} />
-                              </button>
-                            </>
-                          )}
-
                           <button
-                            onClick={() => setSelectedReservation(res)} // Abre el modal de auditoría
+                            onClick={() => setSelectedReservation(res)}
                             onMouseEnter={() => setActionHover({ row: res.id, btn: "view" })}
                             onMouseLeave={() => setActionHover(null)}
                             style={{ background: "none", border: "1px solid rgba(255,255,255,0.03)", cursor: "pointer", padding: "6px", borderRadius: "6px", backgroundColor: actionHover?.row === res.id && actionHover?.btn === "view" ? "rgba(255,255,255,0.05)" : "#1c1c1e", color: "#a1a1aa", transition: "all 0.15s" }}
-                            title="Ver detalles completos de auditoría"
+                            title="Ver detalles completos"
                           >
                             <Eye size={14} />
                           </button>
@@ -401,26 +379,6 @@ export default function ReservationManagement() {
 
             {/* Footer / Botones del Modal */}
             <div style={{ padding: "16px 20px", borderTop: "1px solid rgba(255, 255, 255, 0.05)", display: "flex", gap: "10px", justifyContent: "flex-end", backgroundColor: "#1a1a1a" }}>
-              {selectedReservation.status === "PENDING" && (
-                <>
-                  <button
-                    onClick={() => updateStatus(selectedReservation.id, "CANCELLED")}
-                    style={{ backgroundColor: "transparent", border: "1px solid rgba(239, 68, 68, 0.3)", color: "#f87171", padding: "8px 14px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer", transition: "all 0.2s" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(239, 68, 68, 0.1)")}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-                  >
-                    Rechazar Solicitud
-                  </button>
-                  <button
-                    onClick={() => updateStatus(selectedReservation.id, "CONFIRMED")}
-                    style={{ backgroundColor: "#2563eb", border: "none", color: "#ffffff", padding: "8px 14px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer", transition: "all 0.2s" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#1d4ed8")}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#2563eb")}
-                  >
-                    Aprobar Reserva
-                  </button>
-                </>
-              )}
               <button
                 onClick={() => setSelectedReservation(null)}
                 style={{ backgroundColor: "#27272a", border: "none", color: "#ffffff", padding: "8px 14px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
@@ -434,7 +392,6 @@ export default function ReservationManagement() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios"; 
 import toast from "react-hot-toast";
-import { ArrowLeft, Save, Sliders, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Sliders, Image as ImageIcon } from "lucide-react";
 
 interface Business {
   id: number;

@@ -17,6 +17,7 @@ import {
   Save,
   X
 } from "lucide-react";
+import ConfirmModal from "../components/ConfirmModal";
 
 // Modelo de datos real acoplado a las respuestas de Spring Boot 3
 interface Resource {
@@ -51,6 +52,7 @@ export default function ResourceManagement() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<Resource | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; name: string } | null>(null);
 
   // 1. Cargar recursos reales del Backend al montar el componente
   const fetchResources = async () => {
@@ -72,14 +74,16 @@ export default function ResourceManagement() {
 
   // 2. Eliminar Recurso de forma reactiva
   const handleDelete = async (id: number, name: string) => {
-    if (!window.confirm(`¿Estás seguro de que deseas eliminar el recurso "${name}"?`)) {
-      return;
-    }
+    setDeleteConfirm({ id, name });
+  };
 
+  const executeDeleteResource = async () => {
+    if (!deleteConfirm) return;
+    const { id } = deleteConfirm;
+    setDeleteConfirm(null);
     try {
       await api.delete(`/resources/${id}`);
       toast.success("Recurso eliminado correctamente");
-      // Actualización reactiva inmediata sin recargar
       setResources((prev) => prev.filter((r) => r.id !== id));
     } catch (err: any) {
       const msg = err.response?.data?.message || "No se pudo eliminar el recurso";
@@ -419,6 +423,15 @@ export default function ResourceManagement() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={deleteConfirm !== null}
+        title="Eliminar recurso"
+        message={`¿Estás seguro de que deseas eliminar el recurso "${deleteConfirm?.name}"?`}
+        confirmLabel="Eliminar"
+        confirmColor="#ef4444"
+        onConfirm={executeDeleteResource}
+        onCancel={() => setDeleteConfirm(null)}
+      />
     </div>
   );
 }

@@ -8,6 +8,8 @@ interface CategoryData {
   color: string;
 }
 
+const COLORS = ["#2563eb", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899"];
+
 export function BusinessChart() {
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -16,34 +18,25 @@ export function BusinessChart() {
     const fetchCategoryStats = async () => {
       try {
         setLoading(true);
-        // Consumimos el endpoint de Spring Boot: retorna un Array de tuplas [String, Long]
         const response = await api.get<[string, number][]>('/reports/categories');
-        
+
         if (response.data && response.data.length > 0) {
-          // 1. Encontrar el valor máximo para que la barra más alta use el 100% y las demás sean proporcionales
           const maxCount = Math.max(...response.data.map(item => item[1]), 1);
 
-          // Paleta de colores Premium fija para asignar cíclicamente
-          const colors = ["bg-blue-500", "bg-violet-500", "bg-emerald-500", "bg-amber-500", "bg-pink-500"];
-
-          // 2. Mapear y parsear los datos reales
           const parsedData = response.data.map((item, index) => {
             const rawCategory = item[0] || "Otros";
             const count = item[1];
-            
-            // Calculamos el porcentaje dinámico real
             const percentage = `${Math.round((count / maxCount) * 100)}%`;
 
-            // Traducimos o formateamos el nombre estético de la categoría
             let formattedName = rawCategory.charAt(0).toUpperCase() + rawCategory.slice(1).toLowerCase();
-            if (rawCategory.toUpperCase() === "DEPORTE") formattedName = "🏀 Canchas Sintéticas / Deporte";
-            if (rawCategory.toUpperCase() === "RESTAURANTE") formattedName = "🍔 Restaurantes / Mesas";
+            if (rawCategory.toUpperCase() === "DEPORTE") formattedName = "Canchas Sintéticas / Deporte";
+            if (rawCategory.toUpperCase() === "RESTAURANTE") formattedName = "Restaurantes / Mesas";
 
             return {
               name: formattedName,
               count,
               percentage,
-              color: colors[index % colors.length] // Asigna un color diferente por cada iteración
+              color: COLORS[index % COLORS.length],
             };
           });
 
@@ -61,35 +54,43 @@ export function BusinessChart() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-2 py-6 items-center justify-center text-xs text-slate-500 animate-pulse">
-        <span>Calculando desgloses comerciales...</span>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 0" }}>
+        <span style={{ fontSize: "12px", color: "#71717a" }}>Cargando categorías...</span>
       </div>
     );
   }
 
   if (categories.length === 0) {
     return (
-      <p className="text-xs text-slate-500 text-center py-6">
-        No hay establecimientos registrados en el sistema.
-      </p>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 0" }}>
+        <span style={{ fontSize: "12px", color: "#71717a" }}>No hay establecimientos registrados.</span>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-4 pt-2">
+    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
       {categories.map((cat, index) => (
-        <div key={index} className="space-y-1.5">
-          <div className="flex justify-between text-xs font-semibold">
-            <span className="text-slate-300">{cat.name}</span>
-            <span className="text-slate-400">
-              {cat.count} {cat.count === 1 ? 'establecimiento' : 'establecimientos'}
+        <div key={index} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <div style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: cat.color, flexShrink: 0 }} />
+              <span style={{ fontSize: "13px", fontWeight: 600, color: "#e4e4e7" }}>{cat.name}</span>
+            </div>
+            <span style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }}>
+              {cat.count} {cat.count === 1 ? "establecimiento" : "establecimientos"}
             </span>
           </div>
-          {/* Contenedor de la barra proporcional en tiempo real */}
-          <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-            <div 
-              className={`h-full ${cat.color} rounded-full transition-all duration-500`} 
-              style={{ width: cat.percentage }}
+          <div style={{ width: "100%", height: "8px", backgroundColor: "rgba(255,255,255,0.04)", borderRadius: "9999px", overflow: "hidden" }}>
+            <div
+              style={{
+                height: "100%",
+                width: cat.percentage,
+                backgroundColor: cat.color,
+                borderRadius: "9999px",
+                transition: "width 0.6s ease",
+                boxShadow: `0 0 12px ${cat.color}40`,
+              }}
             />
           </div>
         </div>

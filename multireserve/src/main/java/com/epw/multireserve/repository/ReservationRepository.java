@@ -19,6 +19,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
                         WHERE lower(trim(r.resourceName)) = lower(trim(:resourceName))
                         AND r.reservationDate = :reservationDate
                         AND (:startTime < r.endTime AND :endTime > r.startTime)
+                        AND r.status <> 'CANCELLED'
                         """)
         boolean existsOverlappingReservation(
                         @Param("resourceName") String resourceName,
@@ -31,6 +32,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         // =========================
         List<Reservation> findByUserId(Long userId);
 
+        // =========================
+        // FIND BY BUSINESS
+        // =========================
+        List<Reservation> findByBusinessId(Long businessId);
+
         // ========================================================
         // MÉTODOS PARA DATOS REALES DEL DASHBOARD
         // ========================================================
@@ -42,7 +48,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         // solo
         long countByStatus(ReservationStatus status);
 
-        // 3. Calcula los ingresos sumando precios reales entre dos fechas
+        // 3. Cuenta reservas en un rango de fechas
+        long countByReservationDateBetween(LocalDate startDate, LocalDate endDate);
+
+        // 4. Calcula los ingresos sumando precios reales entre dos fechas
         @Query("""
                         SELECT COALESCE(SUM(r.amount), 0.0)
                         FROM Reservation r

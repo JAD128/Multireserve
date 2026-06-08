@@ -6,6 +6,8 @@ export interface UserDTO {
   email: string;
   role: "ADMIN" | "EMPLOYEE" | "CLIENT";
   password?: string;
+  businessId?: number | null;
+  businessName?: string | null;
 }
 
 // 🌟 Trae todos los usuarios del sistema

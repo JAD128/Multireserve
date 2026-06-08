@@ -1,20 +1,21 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
+import api from "../api/axios";
 
-// Definición interna de la estructura de una reserva para consistencia del Hook
 interface Reservation {
   id: number;
-  businessName?: string; // Usado por el cliente
-  clientName?: string;   // Usado por el empleado
-  clientEmail?: string;  // Usado por el empleado
+  customerName: string;
   resourceName: string;
   resourceType: string;
-  city?: string;
-  date: string;
+  reservationDate: string;
   startTime: string;
   endTime: string;
-  status: "PENDING" | "CONFIRMED" | "CANCELLED";
-  pricePaid?: number;
+  status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
+  amount: number;
+  businessName: string;
+  businessId: number;
+  userName: string;
+  userEmail: string;
 }
 
 export const useReservations = () => {
@@ -22,70 +23,52 @@ export const useReservations = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Función para obtener las reservas desde la API de Spring Boot
-  const fetchReservations = async () => {
+  const fetchReservations = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      
-      // NOTA: Si manejas endpoints separados (ej: /my-reservations o /admin/reservations),
-      // puedes unificarlo o ajustar la ruta según las necesidades de tu sistema de autenticación JWT.
-      const response = await fetch("http://localhost:8080/api/reservations", {
-        headers: {
-          // Si ya estás usando almacenamiento de JWT, descomenta la línea de abajo:
-          // "Authorization": `Bearer ${localStorage.getItem("token")}`
-          "Content-Type": "application/json"
-        }
-      });
-      
-      if (!response.ok) throw new Error("Error al obtener el listado de reservas");
-      
-      const data = await response.json();
-      setReservations(data);
+      const response = await api.get("/reservations");
+      setReservations(response.data);
     } catch (err: any) {
       setError(err.message);
       toast.error("No se pudieron cargar las reservas");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Función mutadora para cambiar el estado (Aprobar / Cancelar / Rechazar)
-  const updateReservationStatus = async (id: number, nextStatus: "CONFIRMED" | "CANCELLED") => {
+  const updateReservationStatus = async (id: number, nextStatus: "CONFIRMED" | "CANCELLED" | "COMPLETED") => {
     try {
-      // Petición PATCH apuntando al controlador operativo de tu backend
-      const response = await fetch(`http://localhost:8080/api/reservations/${id}/status`, {
-        method: "PATCH",
-        headers: { 
-          "Content-Type": "application/json",
-          // "Authorization": `Bearer ${localStorage.getItem("token")}`
-        },
-        body: JSON.stringify({ status: nextStatus }),
-      });
-
-      if (!response.ok) throw new Error("No se pudo actualizar el estado en el servidor");
-
-      // Optimización en memoria: actualiza el estado local inmediatamente sin recargar todo de la API
+      await api.patch(`/reservations/${id}/status?value=${nextStatus}`);
       setReservations((prev) =>
         prev.map((res) => (res.id === id ? { ...res, status: nextStatus } : res))
       );
-      
     } catch (err: any) {
       console.error("Error en updateReservationStatus:", err);
-      throw err; // Re-lanzamos el error para que el 'toast.error' del componente lo capture
+      throw err;
     }
   };
 
-  // Carga inicial automática al montar el componente
+  const deleteReservation = async (id: number) => {
+    try {
+      await api.delete(`/reservations/${id}`);
+      setReservations((prev) => prev.filter((res) => res.id !== id));
+    } catch (err: any) {
+      console.error("Error al eliminar reserva:", err);
+      throw err;
+    }
+  };
+
   useEffect(() => {
     fetchReservations();
-  }, []);
+  }, [fetchReservations]);
 
-  return { 
-    reservations, 
-    loading, 
-    error, 
-    updateReservationStatus, 
-    refresh: fetchReservations 
+  return {
+    reservations,
+    loading,
+    error,
+    updateReservationStatus,
+    deleteReservation,
+    refresh: fetchReservations
   };
 };

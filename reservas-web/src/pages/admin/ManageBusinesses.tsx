@@ -173,7 +173,7 @@ export default function ManageBusinesses() {
                   <span style={{ fontSize: "11px", color: "#71717a", display: "block", marginBottom: "2px" }}>Recursos</span>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", fontWeight: 700, color: "#ffffff" }}>
                     <Layers size={14} style={{ color: "#3b82f6" }} />
-                    <span>{biz.totalResources || 0} items</span>
+                    <span>{biz.totalResources || 0}</span>
                   </div>
                 </div>
 

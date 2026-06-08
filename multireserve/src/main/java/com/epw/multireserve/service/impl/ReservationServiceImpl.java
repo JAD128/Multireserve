@@ -129,8 +129,20 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         // =========================
-        // CLIENT / EMPLOYEE
-        // SOLO SUS RESERVAS
+        // EMPLOYEE -> RESERVAS DE SU NEGOCIO
+        // =========================
+        if (user.getRole().name().equals("EMPLOYEE")) {
+            if (user.getBusiness() != null) {
+                return repository.findByBusinessId(user.getBusiness().getId())
+                        .stream()
+                        .map(this::toResponse)
+                        .toList();
+            }
+            return List.of();
+        }
+
+        // =========================
+        // CLIENT -> SOLO SUS RESERVAS
         // =========================
         return repository.findByUserId(user.getId())
                 .stream()
