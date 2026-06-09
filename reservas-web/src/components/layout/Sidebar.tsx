@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -18,16 +19,15 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen }: SidebarProps) {
   const { user, logout } = useAuth();
+  const { colors } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Estado para manejar el hover de los botones del menú de forma individual
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const [logoutHover, setLogoutHover] = useState(false);
 
   if (!user) return null;
 
-  // Configuración de menús alineada con las rutas de la app
   const menuConfig = {
     ADMIN: [
       { name: "Panel de Control", path: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
@@ -51,7 +51,6 @@ export default function Sidebar({ isOpen }: SidebarProps) {
 
   const menu = menuConfig[user.role as keyof typeof menuConfig] || [];
 
-  // Estilos dinámicos para los Badges según el rol
   const getRoleBadgeStyles = (role: string) => {
     switch (role) {
       case "ADMIN":
@@ -63,15 +62,17 @@ export default function Sidebar({ isOpen }: SidebarProps) {
     }
   };
 
+  const bg = colors.sidebarBg || "#111111";
+
   return (
     <aside
       style={{
-        backgroundColor: "#111111", // Fondo ultra oscuro sólido
-        borderRight: "1px solid rgba(255, 255, 255, 0.04)",
+        backgroundColor: bg,
+        borderRight: `1px solid ${colors.border}`,
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        transition: "width 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+        transition: "width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease",
         overflow: "hidden",
         width: isOpen ? "260px" : "0px",
         height: "100%",
@@ -80,13 +81,12 @@ export default function Sidebar({ isOpen }: SidebarProps) {
       }}
     >
       <div>
-        {/* ─── LOGO HEADER ─── */}
-        <div style={{ padding: "24px", borderBottom: "1px solid rgba(255, 255, 255, 0.03)", boxSizing: "border-box" }}>
+        <div style={{ padding: "24px", borderBottom: `1px solid ${colors.border}`, boxSizing: "border-box" }}>
           <h1 style={{ fontSize: "22px", fontWeight: 900, color: "#2563eb", margin: 0, letterSpacing: "-0.5px" }}>
-            Multi<span style={{ color: "#ffffff", fontWeight: 300, fontSize: "18px" }}>reserve</span>
+            Multi<span style={{ color: colors.text, fontWeight: 300, fontSize: "18px" }}>reserve</span>
           </h1>
 
-          <div 
+          <div
             style={{
               marginTop: "12px",
               display: "inline-flex",
@@ -103,7 +103,6 @@ export default function Sidebar({ isOpen }: SidebarProps) {
           </div>
         </div>
 
-        {/* ─── CUERPO DEL MENÚ DE NAVEGACIÓN ─── */}
         <nav style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "4px", boxSizing: "border-box" }}>
           {menu.map((item) => {
             const active = location.pathname === item.path;
@@ -129,19 +128,19 @@ export default function Sidebar({ isOpen }: SidebarProps) {
                   fontWeight: active ? 600 : 500,
                   transition: "all 0.2s ease",
                   boxSizing: "border-box",
-                  backgroundColor: active 
-                    ? "#2563eb" 
-                    : isHovered 
-                    ? "rgba(255, 255, 255, 0.03)" 
+                  backgroundColor: active
+                    ? "#2563eb"
+                    : isHovered
+                    ? colors.border
                     : "transparent",
-                  color: active ? "#ffffff" : isHovered ? "#ffffff" : "#a1a1aa",
+                  color: active ? "#ffffff" : isHovered ? colors.text : colors.textMuted,
                   boxShadow: active ? "0 4px 14px rgba(37, 99, 235, 0.3)" : "none"
                 }}
               >
-                <div style={{ 
-                  display: "flex", 
-                  alignItems: "center", 
-                  color: active ? "#ffffff" : isHovered ? "#2563eb" : "#a1a1aa",
+                <div style={{
+                  display: "flex",
+                  alignItems: "center",
+                  color: active ? "#ffffff" : isHovered ? "#2563eb" : colors.textMuted,
                   transition: "color 0.2s ease"
                 }}>
                   {item.icon}
@@ -153,8 +152,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
         </nav>
       </div>
 
-      {/* ─── PIE DEL SIDEBAR (CERRAR SESIÓN) ─── */}
-      <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.03)", padding: "12px", boxSizing: "border-box" }}>
+      <div style={{ borderTop: `1px solid ${colors.border}`, padding: "12px", boxSizing: "border-box" }}>
         <button
           onClick={() => {
             logout();
@@ -176,7 +174,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
             transition: "all 0.2s ease",
             boxSizing: "border-box",
             backgroundColor: logoutHover ? "rgba(239, 68, 68, 0.1)" : "transparent",
-            color: logoutHover ? "#ef4444" : "#a1a1aa"
+            color: logoutHover ? "#ef4444" : colors.textMuted
           }}
         >
           <div style={{ display: "flex", alignItems: "center" }}>
@@ -185,7 +183,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
           <span style={{ whiteSpace: "nowrap" }}>Cerrar sesión</span>
         </button>
 
-        <p style={{ textAlign: "center", fontSize: "10px", color: "#3f3f46", marginTop: "16px", marginBottom: "4px", fontFamily: "monospace", letterSpacing: "0.5px" }}>
+        <p style={{ textAlign: "center", fontSize: "10px", color: colors.textMuted, marginTop: "16px", marginBottom: "4px", fontFamily: "monospace", letterSpacing: "0.5px" }}>
           MultiReserve v1.0
         </p>
       </div>

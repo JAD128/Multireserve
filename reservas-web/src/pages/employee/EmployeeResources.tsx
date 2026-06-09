@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { DollarSign, Users, Clock, Tag, Layers, Inbox } from "lucide-react";
 import api from "../../api/axios";
 import type { Resource } from "../../hooks/useResources";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function EmployeeResources() {
+  const { colors } = useTheme();
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,23 +36,23 @@ export default function EmployeeResources() {
   const activeResources = resources.filter((r) => (r as any).status === "ACTIVE" || (r as any).status === undefined);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box", transition: "background-color 0.3s ease, color 0.3s ease" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#ffffff", margin: 0, letterSpacing: "-0.5px", display: "flex", alignItems: "center", gap: "10px" }}>
+        <h1 style={{ fontSize: "28px", fontWeight: 800, color: colors.text, margin: 0, letterSpacing: "-0.5px", display: "flex", alignItems: "center", gap: "10px" }}>
           <Layers size={24} style={{ color: "#8b5cf6" }} />
           Recursos Disponibles
           <span style={{ fontSize: "10px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", padding: "3px 10px", borderRadius: "9999px", backgroundColor: "rgba(59, 130, 246, 0.1)", color: "#60a5fa", border: "1px solid rgba(59, 130, 246, 0.2)", marginLeft: "8px" }}>Colaborador</span>
         </h1>
-        <p style={{ fontSize: "14px", color: "#a1a1aa", margin: 0 }}>
+        <p style={{ fontSize: "14px", color: colors.textMuted, margin: 0 }}>
           Visualiza todos los recursos registrados en la plataforma.
         </p>
       </div>
 
       {activeResources.length === 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 20px", gap: "12px", backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "16px" }}>
-          <Inbox size={44} style={{ color: "#52525b" }} />
-          <p style={{ fontSize: "16px", fontWeight: 700, color: "#a1a1aa", margin: 0 }}>Sin recursos</p>
-          <p style={{ fontSize: "13px", color: "#71717a", margin: 0 }}>No hay recursos disponibles actualmente.</p>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 20px", gap: "12px", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "16px" }}>
+          <Inbox size={44} style={{ color: colors.textMuted }} />
+          <p style={{ fontSize: "16px", fontWeight: 700, color: colors.textMuted, margin: 0 }}>Sin recursos</p>
+          <p style={{ fontSize: "13px", color: colors.textMuted, margin: 0 }}>No hay recursos disponibles actualmente.</p>
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "24px", width: "100%", boxSizing: "border-box" }}>
@@ -58,27 +60,27 @@ export default function EmployeeResources() {
             <div
               key={resource.id}
               style={{
-                backgroundColor: "#131314",
+                backgroundColor: colors.bgCard,
                 borderRadius: "16px",
-                border: "1px solid rgba(255, 255, 255, 0.03)",
+                border: `1px solid ${colors.border}`,
                 overflow: "hidden",
                 display: "flex",
                 flexDirection: "column",
-                transition: "border-color 0.2s ease"
+                transition: "background-color 0.3s ease, border-color 0.2s ease"
               }}
             >
-              <div style={{ width: "100%", height: "160px", backgroundColor: "#1c1c1e", overflow: "hidden" }}>
+              <div style={{ width: "100%", height: "160px", backgroundColor: colors.bgCard, overflow: "hidden" }}>
                 {(resource as any).imageUrl ? (
                   <img src={(resource as any).imageUrl} alt={resource.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 ) : (
-                  <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#52525b", fontSize: "11px", fontWeight: 600 }}>
+                  <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: colors.textMuted, fontSize: "11px", fontWeight: 600 }}>
                     SIN IMAGEN
                   </div>
                 )}
               </div>
               <div style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
-                <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#ffffff", margin: 0 }}>{resource.name}</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: "#a1a1aa" }}>
+                <h3 style={{ fontSize: "18px", fontWeight: 700, color: colors.text, margin: 0 }}>{resource.name}</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: colors.textMuted }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <Tag size={14} style={{ color: "#3b82f6" }} />
                     <span>{resource.type === "COURT" ? "Cancha" : resource.type === "TABLE" ? "Mesa" : resource.type === "ROOM" ? "Salón" : resource.type}</span>
@@ -89,7 +91,7 @@ export default function EmployeeResources() {
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <DollarSign size={14} style={{ color: "#10b981" }} />
-                    <span style={{ color: "#ffffff", fontWeight: 700 }}>${resource.pricePerHour.toLocaleString()} / hora</span>
+                    <span style={{ color: colors.text, fontWeight: 700 }}>${resource.pricePerHour.toLocaleString()} / hora</span>
                   </div>
                   {(resource as any).openingHour && (resource as any).closingHour && (
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -99,7 +101,7 @@ export default function EmployeeResources() {
                   )}
                 </div>
                 {(resource as any).description && (
-                  <p style={{ fontSize: "12px", color: "#71717a", margin: "4px 0 0 0", lineHeight: "1.4" }}>{(resource as any).description}</p>
+                  <p style={{ fontSize: "12px", color: colors.textMuted, margin: "4px 0 0 0", lineHeight: "1.4" }}>{(resource as any).description}</p>
                 )}
               </div>
             </div>

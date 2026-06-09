@@ -2,11 +2,13 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { register } = useAuth(); 
+  const { register } = useAuth();
+  const { colors } = useTheme();
 
   // Estados del Formulario
   const [name, setName] = useState("");
@@ -61,9 +63,10 @@ export default function RegisterPage() {
         flexDirection: "column",
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#000000",
+        backgroundColor: colors.bg,
         fontFamily: "sans-serif",
         overflowX: "hidden",
+        transition: "background-color 0.3s ease",
         backgroundImage: `linear-gradient(to bottom, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.85)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1600&auto=format&fit=crop')`,
         backgroundSize: "cover",
         backgroundPosition: "center",
@@ -78,7 +81,7 @@ export default function RegisterPage() {
       {/* HEADER: Logo superior izquierdo */}
       <header style={{ position: "absolute", top: "24px", left: "40px", zIndex: 10 }}>
         <span style={{ fontSize: "28px", fontWeight: 900, color: "#2563eb", letterSpacing: "-1px", textTransform: "uppercase" }}>
-          Multi<span style={{ color: "#ffffff", fontWeight: 300, fontSize: "22px", letterSpacing: "0px", textTransform: "lowercase" }}>reserve</span>
+          Multi<span style={{ color: colors.text, fontWeight: 300, fontSize: "22px", letterSpacing: "0px", textTransform: "lowercase" }}>reserve</span>
         </span>
       </header>
 
@@ -89,16 +92,17 @@ export default function RegisterPage() {
           zIndex: 10, 
           width: "100%", 
           maxWidth: "450px", 
-          backgroundColor: "rgba(0, 0, 0, 0.85)", 
+          backgroundColor: colors.bgCard, 
           borderRadius: "8px", 
           padding: "50px 68px", 
           boxSizing: "border-box",
           boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
           marginTop: "40px",
-          marginBottom: "40px"
+          marginBottom: "40px",
+          transition: "background-color 0.3s ease"
         }}
       >
-        <h2 style={{ fontSize: "32px", fontWeight: 700, color: "#ffffff", margin: "0 0 28px 0", letterSpacing: "-0.5px" }}>
+        <h2 style={{ fontSize: "32px", fontWeight: 700, color: colors.text, margin: "0 0 28px 0", letterSpacing: "-0.5px" }}>
           Regístrate
         </h2>
 
@@ -113,15 +117,16 @@ export default function RegisterPage() {
               onChange={(e) => setName(e.target.value)}
               style={{
                 width: "100%",
-                backgroundColor: "#333333",
-                color: "#ffffff",
+                backgroundColor: colors.bgInput,
+                color: colors.text,
                 border: "none",
                 borderRadius: "4px",
                 padding: "14px 20px",
                 fontSize: "16px",
                 fontWeight: 500,
                 boxSizing: "border-box",
-                outline: "none"
+                outline: "none",
+                transition: "background-color 0.3s ease, color 0.3s ease"
               }}
               disabled={loading}
               required
@@ -137,15 +142,16 @@ export default function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
               style={{
                 width: "100%",
-                backgroundColor: "#333333",
-                color: "#ffffff",
+                backgroundColor: colors.bgInput,
+                color: colors.text,
                 border: "none",
                 borderRadius: "4px",
                 padding: "14px 20px",
                 fontSize: "16px",
                 fontWeight: 500,
                 boxSizing: "border-box",
-                outline: "none"
+                outline: "none",
+                transition: "background-color 0.3s ease, color 0.3s ease"
               }}
               disabled={loading}
               required
@@ -161,15 +167,16 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               style={{
                 width: "100%",
-                backgroundColor: "#333333",
-                color: "#ffffff",
+                backgroundColor: colors.bgInput,
+                color: colors.text,
                 border: "none",
                 borderRadius: "4px",
                 padding: "14px 48px 14px 20px",
                 fontSize: "16px",
                 fontWeight: 500,
                 boxSizing: "border-box",
-                outline: "none"
+                outline: "none",
+                transition: "background-color 0.3s ease, color 0.3s ease"
               }}
               disabled={loading}
               required
@@ -184,7 +191,7 @@ export default function RegisterPage() {
                 transform: "translateY(-50%)",
                 background: "none",
                 border: "none",
-                color: "#8c8c8c",
+                color: colors.textMuted,
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center"
@@ -203,15 +210,16 @@ export default function RegisterPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               style={{
                 width: "100%",
-                backgroundColor: "#333333",
-                color: "#ffffff",
+                backgroundColor: colors.bgInput,
+                color: colors.text,
                 border: "none",
                 borderRadius: "4px",
                 padding: "14px 48px 14px 20px",
                 fontSize: "16px",
                 fontWeight: 500,
                 boxSizing: "border-box",
-                outline: "none"
+                outline: "none",
+                transition: "background-color 0.3s ease, color 0.3s ease"
               }}
               disabled={loading}
               required
@@ -226,7 +234,7 @@ export default function RegisterPage() {
                 transform: "translateY(-50%)",
                 background: "none",
                 border: "none",
-                color: "#8c8c8c",
+                color: colors.textMuted,
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center"
@@ -243,7 +251,7 @@ export default function RegisterPage() {
             style={{
               width: "100%",
               backgroundColor: "#2563eb",
-              color: "#ffffff",
+              color: colors.text,
               border: "none",
               borderRadius: "4px",
               padding: "14px",
@@ -260,12 +268,12 @@ export default function RegisterPage() {
         </form>
 
         {/* Footer interno */}
-        <div style={{ marginTop: "40px", fontSize: "14px", color: "#737373" }}>
+        <div style={{ marginTop: "40px", fontSize: "14px", color: colors.textMuted }}>
           <p style={{ margin: "0" }}>
             ¿Ya tienes una cuenta?{" "}
             <Link 
               to="/login" 
-              style={{ color: "#ffffff", textDecoration: "none", fontWeight: 500 }}
+              style={{ color: colors.text, textDecoration: "none", fontWeight: 500 }}
               onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
               onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}
             >
@@ -281,13 +289,14 @@ export default function RegisterPage() {
           position: "absolute", 
           bottom: 0, 
           width: "100%", 
-          backgroundColor: "rgba(0,0,0,0.8)", 
-          borderTop: "1px solid #222222", 
+          backgroundColor: colors.bgCard, 
+          borderTop: `1px solid ${colors.border}`, 
           padding: "16px 0", 
           textAlign: "center", 
           fontSize: "12px", 
-          color: "#555555",
-          zIndex: 10
+          color: colors.textMuted,
+          zIndex: 10,
+          transition: "background-color 0.3s ease"
         }}
       >
         MultiReserve Corporation &copy; {new Date().getFullYear()} - Todos los derechos reservados.

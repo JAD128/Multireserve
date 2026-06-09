@@ -2,12 +2,14 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
 import { getBusinessById, updateBusiness } from "../../services/businessService";
+import { useTheme } from "../../context/ThemeContext";
 import toast from "react-hot-toast";
 
 export default function EditBusinessForm() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   
+  const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   
@@ -86,55 +88,55 @@ export default function EditBusinessForm() {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center", justifyContent: "center", padding: "100px 20px" }}>
         <Loader2 size={36} className="animate-spin" style={{ color: "#2563eb" }} />
-        <p style={{ color: "#a1a1aa", fontSize: "14px", margin: 0 }}>Cargando información comercial...</p>
+        <p style={{ color: colors.textMuted, fontSize: "14px", margin: 0 }}>Cargando información comercial...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px", width: "100%", maxWidth: "650px", margin: "0 auto", boxSizing: "border-box", color: "#ffffff" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "24px", width: "100%", maxWidth: "650px", margin: "0 auto", boxSizing: "border-box", color: colors.text, transition: "background-color 0.3s ease, color 0.3s ease" }}>
       
       {/* Encabezado */}
       <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
         <button 
           onClick={() => navigate("/admin/businesses")}
-          style={{ backgroundColor: "rgba(255,255,255,0.04)", border: "none", borderRadius: "10px", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", padding: "10px", cursor: "pointer" }}
+          style={{ backgroundColor: colors.border, border: "none", borderRadius: "10px", color: colors.text, display: "flex", alignItems: "center", justifyContent: "center", padding: "10px", cursor: "pointer" }}
         >
           <ArrowLeft size={18} />
         </button>
         <div>
           <h1 style={{ fontSize: "24px", fontWeight: 800, margin: 0 }}>Editar Establecimiento</h1>
-          <p style={{ fontSize: "13px", color: "#a1a1aa", margin: "4px 0 0 0" }}>Modifica los parámetros operativos de tu negocio.</p>
+          <p style={{ fontSize: "13px", color: colors.textMuted, margin: "4px 0 0 0" }}>Modifica los parámetros operativos de tu negocio.</p>
         </div>
       </div>
 
       {/* Formulario Completo */}
-      <form onSubmit={handleSubmit} style={{ backgroundColor: "#131314", border: "1px solid rgba(255,255,255,0.03)", borderRadius: "16px", padding: "28px", display: "flex", flexDirection: "column", gap: "20px" }} autoComplete="off">
+      <form onSubmit={handleSubmit} style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "16px", padding: "28px", display: "flex", flexDirection: "column", gap: "20px" }} autoComplete="off">
         
-        <span style={{ fontSize: "11px", fontWeight: 700, color: "#4b5563", letterSpacing: "0.05em" }}>INFORMACIÓN BASE</span>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.05em" }}>INFORMACIÓN BASE</span>
 
         {/* Nombre y Categoría en paralelo */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Nombre del Negocio</label>
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Nombre del Negocio</label>
             <input 
               type="text" 
               name="name"
               required
               value={formData.name} 
               onChange={handleChange}
-              style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px", color: "#fff", fontSize: "14px", outline: "none" }} 
+              style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "10px", padding: "12px", color: colors.text, fontSize: "14px", outline: "none" }} 
             />
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Categoría</label>
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Categoría</label>
             <select 
               name="category"
               required
               value={formData.category} 
               onChange={handleChange}
-              style={{ backgroundColor: "#1c1c1e", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px", color: "#fff", fontSize: "14px", outline: "none" }}
+              style={{ backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "10px", padding: "12px", color: colors.text, fontSize: "14px", outline: "none" }}
             >
               <option value="RESTAURANT">🍔 Restaurante</option>
               <option value="DEPORTE">⚽ Canchas Sintéticas / Deporte</option>
@@ -145,82 +147,82 @@ export default function EditBusinessForm() {
 
         {/* Descripción */}
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Descripción</label>
+          <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Descripción</label>
           <textarea 
             name="description"
             rows={3}
             value={formData.description} 
             onChange={handleChange}
             placeholder="Describe detalladamente los servicios..."
-            style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px", color: "#fff", fontSize: "14px", outline: "none", resize: "none", fontFamily: "inherit" }} 
+            style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "10px", padding: "12px", color: colors.text, fontSize: "14px", outline: "none", resize: "none", fontFamily: "inherit" }} 
           />
         </div>
 
-        <span style={{ fontSize: "11px", fontWeight: 700, color: "#4b5563", letterSpacing: "0.05em", marginTop: "10px" }}>📍 UBICACIÓN</span>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.05em", marginTop: "10px" }}>📍 UBICACIÓN</span>
 
         {/* Ciudad y Dirección */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Ciudad</label>
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Ciudad</label>
             <input 
               type="text" 
               name="city"
               required
               value={formData.city} 
               onChange={handleChange}
-              style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px", color: "#fff", fontSize: "14px", outline: "none" }} 
+              style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "10px", padding: "12px", color: colors.text, fontSize: "14px", outline: "none" }} 
             />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Dirección</label>
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Dirección</label>
             <input 
               type="text" 
               name="address"
               required
               value={formData.address} 
               onChange={handleChange}
-              style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px", color: "#fff", fontSize: "14px", outline: "none" }} 
+              style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "10px", padding: "12px", color: colors.text, fontSize: "14px", outline: "none" }} 
             />
           </div>
         </div>
 
-        <span style={{ fontSize: "11px", fontWeight: 700, color: "#4b5563", letterSpacing: "0.05em", marginTop: "10px" }}>📞 CONTACTO</span>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.05em", marginTop: "10px" }}>📞 CONTACTO</span>
 
         {/* Teléfono y Correo */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Teléfono</label>
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Teléfono</label>
             <input 
               type="text" 
               name="phone"
               value={formData.phone} 
               onChange={handleChange}
-              style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px", color: "#fff", fontSize: "14px", outline: "none" }} 
+              style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "10px", padding: "12px", color: colors.text, fontSize: "14px", outline: "none" }} 
             />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Email de Contacto</label>
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Email de Contacto</label>
             <input 
               type="email" 
               name="email"
               value={formData.email} 
               onChange={handleChange}
-              style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px", color: "#fff", fontSize: "14px", outline: "none" }} 
+              style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "10px", padding: "12px", color: colors.text, fontSize: "14px", outline: "none" }} 
             />
           </div>
         </div>
 
-        <span style={{ fontSize: "11px", fontWeight: 700, color: "#4b5563", letterSpacing: "0.05em", marginTop: "10px" }}>🖼️ MULTIMEDIA E IDENTIDAD</span>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.05em", marginTop: "10px" }}>🖼️ MULTIMEDIA E IDENTIDAD</span>
 
         {/* URL de la Imagen */}
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>URL Imagen de Portada</label>
+          <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>URL Imagen de Portada</label>
           <input 
             type="text" 
             name="imageUrl"
             value={formData.imageUrl} 
             onChange={handleChange}
-            style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px", color: "#fff", fontSize: "14px", outline: "none" }} 
+            style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "10px", padding: "12px", color: colors.text, fontSize: "14px", outline: "none" }} 
           />
         </div>
 
@@ -234,7 +236,7 @@ export default function EditBusinessForm() {
             onChange={handleChange}
             style={{ width: "16px", height: "16px", cursor: "pointer", accentColor: "#2563eb" }} 
           />
-          <label htmlFor="active" style={{ fontSize: "14px", color: "#fff", cursor: "pointer", userSelect: "none" }}>
+          <label htmlFor="active" style={{ fontSize: "14px", color: colors.text, cursor: "pointer", userSelect: "none" }}>
             Negocio habilitado y activo para el público
           </label>
         </div>

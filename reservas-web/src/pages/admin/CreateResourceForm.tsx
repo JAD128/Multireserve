@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api/axios"; 
 import toast from "react-hot-toast";
 import { ArrowLeft, Sliders, Image as ImageIcon } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 
 interface Business {
   id: number;
@@ -11,6 +12,7 @@ interface Business {
 
 export default function CreateResourceForm() {
   const navigate = useNavigate();
+  const { colors } = useTheme();
   const [loading, setLoading] = useState(false);
   const [businesses, setBusinesses] = useState<Business[]>([]);
 
@@ -92,8 +94,8 @@ export default function CreateResourceForm() {
   };
 
   return (
-    <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px", color: "#ffffff" }}>
-      <button onClick={() => navigate(-1)} style={{ display: "flex", alignItems: "center", gap: "8px", backgroundColor: "transparent", border: "none", color: "#a1a1aa", cursor: "pointer", marginBottom: "20px", fontSize: "14px" }}>
+    <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px", color: colors.text, transition: "background-color 0.3s ease, color 0.3s ease" }}>
+      <button onClick={() => navigate(-1)} style={{ display: "flex", alignItems: "center", gap: "8px", backgroundColor: "transparent", border: "none", color: colors.textMuted, cursor: "pointer", marginBottom: "20px", fontSize: "14px" }}>
         <ArrowLeft size={16} /> Volver
       </button>
 
@@ -102,11 +104,11 @@ export default function CreateResourceForm() {
         <h1 style={{ fontSize: "28px", fontWeight: 800, margin: 0 }}>Crear Nuevo Recurso</h1>
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px", backgroundColor: "rgba(23, 23, 23, 0.6)", padding: "28px", borderRadius: "16px", border: "1px solid rgba(255, 255, 255, 0.04)" }}>
+      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px", backgroundColor: colors.bgCard, padding: "28px", borderRadius: "16px", border: `1px solid ${colors.border}` }}>
         
         {/* Selector de Negocio */}
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Asignar al Negocio (ID)</label>
+          <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Asignar al Negocio (ID)</label>
           <select
             value={formData.businessId}
             onChange={(e) =>
@@ -117,11 +119,11 @@ export default function CreateResourceForm() {
             }
             style={{
               width: "100%",
-              backgroundColor: "#111111",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
+              backgroundColor: colors.bgInput,
+              border: `1px solid ${colors.border}`,
               borderRadius: "8px",
               padding: "12px",
-              color: "#ffffff",
+              color: colors.text,
               outline: "none"
             }}
           >
@@ -142,14 +144,14 @@ export default function CreateResourceForm() {
 
         {/* Nombre */}
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Nombre del Recurso</label>
-          <input type="text" required placeholder="Ej. Cancha Sintética Premium" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px", color: "#ffffff", outline: "none" }} />
+          <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Nombre del Recurso</label>
+          <input type="text" required placeholder="Ej. Cancha Sintética Premium" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px", color: colors.text, outline: "none" }} />
         </div>
 
         {/* Tipo */}
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Tipo de Recurso</label>
-          <select value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px", color: "#ffffff", outline: "none" }}>
+          <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Tipo de Recurso</label>
+          <select value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px", color: colors.text, outline: "none" }}>
             <option value="COURT">⚽ Cancha / Escenario Deportivo</option>
             <option value="ROOM">🏢 Sala / Salón / Coworking</option>
             <option value="TABLE">🍽️ Mesa / Sector Gastronómico</option>
@@ -159,15 +161,15 @@ export default function CreateResourceForm() {
 
         {/* URL de la Imagen */}
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>URL de la imagen</label>
+          <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>URL de la imagen</label>
           <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-            <ImageIcon size={18} style={{ position: "absolute", left: "12px", color: "#666" }} />
+            <ImageIcon size={18} style={{ position: "absolute", left: "12px", color: colors.textMuted }} />
             <input 
               type="url" 
               placeholder="Deja vacío para auto-asignar imagen..."
               value={formData.imageUrl}
               onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-              style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px 12px 12px 40px", color: "#ffffff", outline: "none" }}
+              style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px 12px 12px 40px", color: colors.text, outline: "none" }}
             />
           </div>
         </div>
@@ -175,31 +177,31 @@ export default function CreateResourceForm() {
         {/* Capacidad y Precio */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Capacidad (Personas)</label>
-            <input type="number" required min="1" value={formData.capacity} onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })} style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px", color: "#ffffff", outline: "none" }} />
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Capacidad (Personas)</label>
+            <input type="number" required min="1" value={formData.capacity} onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })} style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px", color: colors.text, outline: "none" }} />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Precio por Hora ($)</label>
-            <input type="number" required min="0" value={formData.pricePerHour} onChange={(e) => setFormData({ ...formData, pricePerHour: Number(e.target.value) })} style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px", color: "#ffffff", outline: "none" }} />
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Precio por Hora ($)</label>
+            <input type="number" required min="0" value={formData.pricePerHour} onChange={(e) => setFormData({ ...formData, pricePerHour: Number(e.target.value) })} style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px", color: colors.text, outline: "none" }} />
           </div>
         </div>
 
         {/* Horarios */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Hora de Apertura</label>
-            <input type="time" required value={formData.openingHour} onChange={(e) => setFormData({ ...formData, openingHour: e.target.value })} style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px", color: "#ffffff", outline: "none" }} />
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Hora de Apertura</label>
+            <input type="time" required value={formData.openingHour} onChange={(e) => setFormData({ ...formData, openingHour: e.target.value })} style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px", color: colors.text, outline: "none" }} />
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Hora de Cierre</label>
-            <input type="time" required value={formData.closingHour} onChange={(e) => setFormData({ ...formData, closingHour: e.target.value })} style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px", color: "#ffffff", outline: "none" }} />
+            <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Hora de Cierre</label>
+            <input type="time" required value={formData.closingHour} onChange={(e) => setFormData({ ...formData, closingHour: e.target.value })} style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px", color: colors.text, outline: "none" }} />
           </div>
         </div>
 
         {/* Detalles */}
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-          <label style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa" }}>Detalles / Especificaciones</label>
-          <textarea rows={3} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px", color: "#ffffff", outline: "none", resize: "none" }} />
+          <label style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted }}>Detalles / Especificaciones</label>
+          <textarea rows={3} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px", color: colors.text, outline: "none", resize: "none" }} />
         </div>
 
         <button type="submit" disabled={loading} style={{ marginTop: "10px", padding: "14px", borderRadius: "8px", border: "none", backgroundColor: "#2563eb", color: "#ffffff", fontWeight: 700, cursor: "pointer" }}>

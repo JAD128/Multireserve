@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
@@ -9,6 +10,7 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user } = useAuth();
+  const { colors, theme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Guard de seguridad veloz
@@ -18,15 +20,15 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         style={{ 
           height: "100vh", 
           width: "100vw",
-          backgroundColor: "#09090b", 
-          color: "#ffffff", 
+          backgroundColor: colors.bg, 
+          color: colors.text, 
           display: "flex", 
           justifyContent: "center", 
           alignItems: "center",
           fontFamily: "sans-serif"
         }}
       >
-        <p style={{ fontSize: "16px", fontWeight: 500, color: "#a1a1aa" }}>
+        <p style={{ fontSize: "16px", fontWeight: 500, color: colors.textMuted }}>
           No has iniciado sesión. Redirigiendo...
         </p>
       </div>
@@ -39,8 +41,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         display: "flex", 
         height: "100vh", 
         width: "100vw", 
-        backgroundColor: "#09090b", // zinc-950 base de la plataforma
-        color: "#f4f4f5",           // zinc-100 para textos
+        backgroundColor: colors.bg,
+        color: colors.text,
         fontFamily: "sans-serif", 
         overflow: "hidden",
         userSelect: "none",
@@ -54,14 +56,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           height: 8px;
         }
         .dashboard-scrollbar::-webkit-scrollbar-track {
-          background: #09090b;
+          background: ${theme === "dark" ? "#09090b" : "#e5e5e5"};
         }
         .dashboard-scrollbar::-webkit-scrollbar-thumb {
-          background: #27272a;
+          background: ${theme === "dark" ? "#27272a" : "#d4d4d4"};
           border-radius: 9999px;
         }
         .dashboard-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #3f3f46;
+          background: ${theme === "dark" ? "#3f3f46" : "#a3a3a3"};
         }
       `}</style>
 
@@ -92,7 +94,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             overflowY: "auto", 
             padding: window.innerWidth < 768 ? "24px 16px" : "32px", 
             boxSizing: "border-box",
-            backgroundColor: "#09090b",
+            backgroundColor: colors.bg,
             display: "flex",
             flexDirection: "column"
           }}

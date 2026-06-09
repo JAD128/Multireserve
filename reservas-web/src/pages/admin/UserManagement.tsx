@@ -6,6 +6,7 @@ import {
 import toast from "react-hot-toast";
 import ConfirmModal from "../../components/ConfirmModal";
 import api from "../../api/axios";
+import { useTheme } from "../../context/ThemeContext";
 
 // 🌟 Importamos todas las funciones necesarias conectadas al backend
 import { 
@@ -26,6 +27,7 @@ interface UserSystem {
 }
 
 export default function UserManagement() {
+  const { colors } = useTheme();
   // Estados operativos
   const [users, setUsers] = useState<UserSystem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -156,18 +158,18 @@ export default function UserManagement() {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box", transition: "background-color 0.3s ease, color 0.3s ease" }}>
       
       {/* ENCABEZADO */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Users size={24} style={{ color: "#2563eb" }} />
-            <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#ffffff", margin: 0, letterSpacing: "-0.5px" }}>
+            <h1 style={{ fontSize: "28px", fontWeight: 800, color: colors.text, margin: 0, letterSpacing: "-0.5px" }}>
               Control de Usuarios
             </h1>
           </div>
-          <p style={{ fontSize: "14px", color: "#a1a1aa", margin: 0 }}>
+          <p style={{ fontSize: "14px", color: colors.textMuted, margin: 0 }}>
             Administra los roles globales del ecosistema, da de alta personal de soporte de la plataforma y supervisa clientes.
           </p>
         </div>
@@ -186,34 +188,34 @@ export default function UserManagement() {
       </div>
 
       {/* BARRA DE FILTRADO */}
-      <div style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "12px", padding: "16px" }}>
+      <div style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "16px" }}>
         <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-          <Search size={18} style={{ position: "absolute", left: "14px", color: "#71717a" }} />
+          <Search size={18} style={{ position: "absolute", left: "14px", color: colors.textMuted }} />
           <input
             type="text"
             placeholder="Buscar usuarios por nombre completo, correo electrónico o rol asignado..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             style={{
-              width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.06)",
-              borderRadius: "8px", padding: "12px 12px 12px 42px", color: "#ffffff", fontSize: "14px", outline: "none"
+              width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`,
+              borderRadius: "8px", padding: "12px 12px 12px 42px", color: colors.text, fontSize: "14px", outline: "none"
             }}
           />
         </div>
       </div>
 
       {/* TABLA DE CONTROL */}
-      <div style={{ backgroundColor: "rgba(23, 23, 23, 0.6)", backdropFilter: "blur(12px)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "16px", overflow: "hidden" }}>
+      <div style={{ backgroundColor: colors.bgCard, backdropFilter: "blur(12px)", border: `1px solid ${colors.border}`, borderRadius: "16px", overflow: "hidden" }}>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
             <thead>
-              <tr style={{ backgroundColor: "#141414", borderBottom: "1px solid rgba(255, 255, 255, 0.05)" }}>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600 }}>ID</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600 }}>Nombre Completo</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600 }}>Identificador Digital (Email)</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "center" }}>Rol de Acceso</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "center" }}>Negocio</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "center" }}>Acciones</th>
+              <tr style={{ backgroundColor: colors.bgInput, borderBottom: `1px solid ${colors.border}` }}>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600 }}>ID</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600 }}>Nombre Completo</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600 }}>Identificador Digital (Email)</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600, textAlign: "center" }}>Rol de Acceso</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600, textAlign: "center" }}>Negocio</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600, textAlign: "center" }}>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -226,14 +228,14 @@ export default function UserManagement() {
                       onMouseEnter={() => setFocusedRow(user.id || null)}
                       onMouseLeave={() => setFocusedRow(null)}
                       style={{
-                        borderBottom: "1px solid rgba(255, 255, 255, 0.03)",
-                        backgroundColor: focusedRow === user.id ? "rgba(255, 255, 255, 0.015)" : "transparent",
+                        borderBottom: `1px solid ${colors.border}`,
+                        backgroundColor: focusedRow === user.id ? colors.border : "transparent",
                         transition: "background-color 0.15s ease"
                       }}
                     >
-                      <td style={{ padding: "16px 20px", color: "#71717a", fontFamily: "monospace" }}>#{user.id}</td>
-                      <td style={{ padding: "16px 20px", color: "#ffffff", fontWeight: 600 }}>{user.fullName}</td>
-                      <td style={{ padding: "16px 20px", color: "#e4e4e7" }}>{user.email}</td>
+                      <td style={{ padding: "16px 20px", color: colors.textMuted, fontFamily: "monospace" }}>#{user.id}</td>
+                      <td style={{ padding: "16px 20px", color: colors.text, fontWeight: 600 }}>{user.fullName}</td>
+                      <td style={{ padding: "16px 20px", color: colors.textSecondary }}>{user.email}</td>
                         <td style={{ padding: "16px 20px", textAlign: "center" }}>
                           <span style={{
                             padding: "4px 10px", borderRadius: "9999px", fontSize: "11px", fontWeight: 700,
@@ -246,12 +248,12 @@ export default function UserManagement() {
                         </td>
                         <td style={{ padding: "16px 20px", textAlign: "center" }}>
                           {user.businessName ? (
-                            <span style={{ fontSize: "12px", color: "#a1a1aa", display: "flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
+                            <span style={{ fontSize: "12px", color: colors.textMuted, display: "flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
                               <Building2 size={12} />
                               {user.businessName}
                             </span>
                           ) : (
-                            <span style={{ fontSize: "12px", color: "#52525b" }}>—</span>
+                            <span style={{ fontSize: "12px", color: colors.textMuted }}>—</span>
                           )}
                         </td>
                         <td style={{ padding: "16px 20px", textAlign: "center" }}>
@@ -263,7 +265,7 @@ export default function UserManagement() {
                             title="Editar usuario"
                             style={{
                               border: "none", background: "none", cursor: "pointer", padding: "6px", borderRadius: "6px",
-                              color: hoveredAction === `edit-${user.id}` ? "#3b82f6" : "#a1a1aa",
+                              color: hoveredAction === `edit-${user.id}` ? "#3b82f6" : colors.textMuted,
                               backgroundColor: hoveredAction === `edit-${user.id}` ? "rgba(59, 130, 246, 0.1)" : "transparent",
                               transition: "all 0.2s"
                             }}
@@ -277,7 +279,7 @@ export default function UserManagement() {
                             title="Eliminar usuario"
                             style={{
                               border: "none", background: "none", cursor: "pointer", padding: "6px", borderRadius: "6px",
-                              color: hoveredAction === `del-${user.id}` ? "#ef4444" : "#a1a1aa",
+                              color: hoveredAction === `del-${user.id}` ? "#ef4444" : colors.textMuted,
                               backgroundColor: hoveredAction === `del-${user.id}` ? "rgba(239, 68, 68, 0.1)" : "transparent",
                               transition: "all 0.2s"
                             }}
@@ -291,7 +293,7 @@ export default function UserManagement() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={6} style={{ padding: "32px", textAlign: "center", color: "#71717a" }}>
+                  <td colSpan={6} style={{ padding: "32px", textAlign: "center", color: colors.textMuted }}>
                     No se encontraron usuarios que coincidan con los criterios de búsqueda.
                   </td>
                 </tr>
@@ -309,53 +311,53 @@ export default function UserManagement() {
           display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1000
         }}>
           <div style={{
-            backgroundColor: "#0c0c0e", border: "1px solid rgba(255, 255, 255, 0.08)",
-            borderRadius: "16px", padding: "28px", width: "420px", display: "flex", flexDirection: "column", gap: "20px"
+            backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`,
+            borderRadius: "16px", padding: "28px", width: "420px", display: "flex", flexDirection: "column", gap: "20px", transition: "background-color 0.3s ease, color 0.3s ease"
           }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <Shield size={20} style={{ color: "#2563eb" }} />
-                <h3 style={{ margin: 0, color: "#ffffff", fontSize: "18px", fontWeight: 700 }}>
+                <h3 style={{ margin: 0, color: colors.text, fontSize: "18px", fontWeight: 700 }}>
                   {isEditing ? "Modificar Credenciales" : "Nuevo Miembro del Equipo"}
                 </h3>
               </div>
-              <X size={18} style={{ color: "#a1a1aa", cursor: "pointer" }} onClick={() => setIsModalOpen(false)} />
+              <X size={18} style={{ color: colors.textMuted, cursor: "pointer" }} onClick={() => setIsModalOpen(false)} />
             </div>
 
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }} htmlFor="fullName">Nombre Completo</label>
+                <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 500 }} htmlFor="fullName">Nombre Completo</label>
                 <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-                  <User size={14} style={{ position: "absolute", left: "12px", color: "#71717a" }} />
+                  <User size={14} style={{ position: "absolute", left: "12px", color: colors.textMuted }} />
                   <input type="text" id="fullName" name="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required
-                    style={{ width: "100%", backgroundColor: "#141414", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "8px", padding: "10px 12px 10px 34px", color: "#fff", fontSize: "14px" }}
+                    style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px 12px 10px 34px", color: colors.text, fontSize: "14px" }}
                   />
                 </div>
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }} htmlFor="email">Correo Electrónico</label>
+                <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 500 }} htmlFor="email">Correo Electrónico</label>
                 <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-                  <Mail size={14} style={{ position: "absolute", left: "12px", color: "#71717a" }} />
+                  <Mail size={14} style={{ position: "absolute", left: "12px", color: colors.textMuted }} />
                   <input type="email" id="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} required
-                    style={{ width: "100%", backgroundColor: "#141414", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "8px", padding: "10px 12px 10px 34px", color: "#fff", fontSize: "14px" }}
+                    style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px 12px 10px 34px", color: colors.text, fontSize: "14px" }}
                   />
                 </div>
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }} htmlFor="password">
+                <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 500 }} htmlFor="password">
                   {isEditing ? "Nueva Contraseña (Opcional)" : "Contraseña Provisional"}
                 </label>
                 <input type="password" id="password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} required={!isEditing}
-                  style={{ width: "100%", backgroundColor: "#141414", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "8px", padding: "10px 12px", color: "#fff", fontSize: "14px" }}
+                  style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px 12px", color: colors.text, fontSize: "14px" }}
                 />
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }} htmlFor="role">Rol Asignado</label>
+                <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 500 }} htmlFor="role">Rol Asignado</label>
                 <select id="role" name="role" value={role} onChange={(e) => { setRole(e.target.value as any); if (e.target.value !== "EMPLOYEE") setBusinessId(null); }}
-                  style={{ width: "100%", backgroundColor: "#141414", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "8px", padding: "10px 12px", color: "#fff", fontSize: "14px", cursor: "pointer" }}
+                  style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px 12px", color: colors.text, fontSize: "14px", cursor: "pointer" }}
                 >
                   <option value="EMPLOYEE">Empleado / Socio Comercial</option>
                   <option value="ADMIN">Administrador General</option>
@@ -365,9 +367,9 @@ export default function UserManagement() {
 
               {role === "EMPLOYEE" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                  <label style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }}>Negocio Asignado</label>
+                  <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 500 }}>Negocio Asignado</label>
                   <select value={businessId ?? ""} onChange={(e) => setBusinessId(e.target.value ? Number(e.target.value) : null)}
-                    style={{ width: "100%", backgroundColor: "#141414", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "8px", padding: "10px 12px", color: "#fff", fontSize: "14px", cursor: "pointer" }}
+                    style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px 12px", color: colors.text, fontSize: "14px", cursor: "pointer" }}
                   >
                     <option value="">Sin negocio asignado</option>
                     {businesses.map(b => (

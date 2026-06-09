@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Menu, X, Bell, UserCircle, LogOut } from "lucide-react";
+import { Menu, X, Sun, Moon, UserCircle, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 interface HeaderProps {
   sidebarOpen: boolean;
@@ -10,11 +11,11 @@ interface HeaderProps {
 
 export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const { user, logout } = useAuth();
+  const { theme, toggle, colors } = useTheme();
   const navigate = useNavigate();
 
-  // Estados locales para los efectos hover reactivos
   const [menuHover, setMenuHover] = useState(false);
-  const [bellHover, setBellHover] = useState(false);
+  const [themeHover, setThemeHover] = useState(false);
   const [logoutHover, setLogoutHover] = useState(false);
 
   const handleLogout = () => {
@@ -26,25 +27,23 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
     <header
       style={{
         height: "64px",
-        backgroundColor: "rgba(15, 15, 15, 0.75)", // Fondo oscuro translúcido premium
+        backgroundColor: theme === "dark" ? "rgba(15, 15, 15, 0.75)" : "rgba(255, 255, 255, 0.85)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.05)",
+        borderBottom: `1px solid ${colors.border}`,
         display: "flex",
-        flexDirection: "row",       // Asegura flujo horizontal estricto
-        alignItems: "center",       // Alineación vertical perfecta al centro
+        flexDirection: "row",
+        alignItems: "center",
         justifyContent: "space-between",
         padding: "0 24px",
         position: "relative",
         zIndex: 40,
         boxSizing: "border-box",
-        width: "100%"
+        width: "100%",
+        transition: "background-color 0.3s ease, border-color 0.3s ease"
       }}
     >
-      {/* ─── SECCIÓN IZQUIERDA: CONTROL Y MARCA ─── */}
       <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-        
-        {/* Botón de control del Sidebar */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
           onMouseEnter={() => setMenuHover(true)}
@@ -52,7 +51,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
           style={{
             background: "none",
             border: "none",
-            color: menuHover ? "#ffffff" : "#a1a1aa",
+            color: menuHover ? colors.text : colors.textMuted,
             cursor: "pointer",
             transition: "color 0.2s",
             display: "flex",
@@ -65,7 +64,6 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
           {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
-        {/* Identificador de Marca en Header */}
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <div
             style={{
@@ -85,69 +83,49 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
             MR
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ color: "#ffffff", fontWeight: 700, fontSize: "14px", letterSpacing: "-0.3px", lineHeight: 1 }}>
+            <span style={{ color: colors.text, fontWeight: 700, fontSize: "14px", letterSpacing: "-0.3px", lineHeight: 1, transition: "color 0.3s" }}>
               MultiReserve
             </span>
-            <span style={{ fontSize: "10px", color: "#71717a", marginTop: "2px" }}>
+            <span style={{ fontSize: "10px", color: colors.textMuted, marginTop: "2px" }}>
               Reservas Inteligentes
             </span>
           </div>
         </div>
       </div>
 
-      {/* ─── SECCIÓN DERECHA: ACCIONES Y PERFIL DE USUARIO ─── */}
       <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-        
-        {/* Alertas / Notificaciones */}
         <button
-          onMouseEnter={() => setBellHover(true)}
-          onMouseLeave={() => setBellHover(false)}
+          onClick={toggle}
+          onMouseEnter={() => setThemeHover(true)}
+          onMouseLeave={() => setThemeHover(false)}
           style={{
             background: "none",
             border: "none",
-            position: "relative",
-            color: bellHover ? "#ffffff" : "#a1a1aa",
+            color: themeHover ? colors.text : colors.textMuted,
             cursor: "pointer",
             transition: "color 0.2s",
             display: "flex",
             alignItems: "center",
             padding: "6px"
           }}
+          title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
         >
-          <Bell size={18} />
-          <style>{`
-            @keyframes pulseAlert { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
-          `}</style>
-          <span
-            style={{
-              position: "absolute",
-              top: "4px",
-              right: "4px",
-              width: "6px",
-              height: "6px",
-              borderRadius: "50%",
-              backgroundColor: "#2563eb",
-              animation: "pulseAlert 2s infinite"
-            }}
-          />
+          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
         </button>
 
-        {/* Separador sutil */}
-        <div style={{ width: "1px", backgroundColor: "rgba(255,255,255,0.08)", height: "20px" }} />
+        <div style={{ width: "1px", backgroundColor: colors.border, height: "20px" }} />
 
-        {/* Datos del Administrador / Empleado logueado */}
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <UserCircle size={28} style={{ color: "#e4e4e7" }} />
+          <UserCircle size={28} style={{ color: colors.textSecondary }} />
           <div style={{ display: "flex", flexDirection: "column", textAlign: "left" }}>
-            <span style={{ color: "#ffffff", fontSize: "12px", fontWeight: 600, lineHeight: 1 }}>
+            <span style={{ color: colors.text, fontSize: "12px", fontWeight: 600, lineHeight: 1, transition: "color 0.3s" }}>
               {user?.fullName || "Administrador"}
             </span>
-            <span style={{ color: "#71717a", fontSize: "11px", marginTop: "2px" }}>
+            <span style={{ color: colors.textMuted, fontSize: "11px", marginTop: "2px" }}>
               {user?.email || "admin@gmail.com"}
             </span>
           </div>
 
-          {/* Tag de Rol Estilizado */}
           <span
             style={{
               marginLeft: "6px",
@@ -165,7 +143,6 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
           </span>
         </div>
 
-        {/* Botón "Salir" integrado y estilizado */}
         <button
           onClick={handleLogout}
           onMouseEnter={() => setLogoutHover(true)}
@@ -188,7 +165,6 @@ export default function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
           <LogOut size={14} />
           <span>Salir</span>
         </button>
-
       </div>
     </header>
   );

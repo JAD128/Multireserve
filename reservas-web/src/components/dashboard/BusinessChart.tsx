@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../../api/axios";
+import { useTheme } from "../../context/ThemeContext";
 
 interface CategoryData {
   name: string;
@@ -11,6 +12,7 @@ interface CategoryData {
 const COLORS = ["#2563eb", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899"];
 
 export function BusinessChart() {
+  const { colors } = useTheme();
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -55,7 +57,7 @@ export function BusinessChart() {
   if (loading) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 0" }}>
-        <span style={{ fontSize: "12px", color: "#71717a" }}>Cargando categorías...</span>
+        <span style={{ fontSize: "12px", color: colors.textMuted }}>Cargando categorías...</span>
       </div>
     );
   }
@@ -63,7 +65,7 @@ export function BusinessChart() {
   if (categories.length === 0) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 0" }}>
-        <span style={{ fontSize: "12px", color: "#71717a" }}>No hay establecimientos registrados.</span>
+        <span style={{ fontSize: "12px", color: colors.textMuted }}>No hay establecimientos registrados.</span>
       </div>
     );
   }
@@ -75,13 +77,13 @@ export function BusinessChart() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <div style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: cat.color, flexShrink: 0 }} />
-              <span style={{ fontSize: "13px", fontWeight: 600, color: "#e4e4e7" }}>{cat.name}</span>
+              <span style={{ fontSize: "13px", fontWeight: 600, color: colors.textSecondary }}>{cat.name}</span>
             </div>
-            <span style={{ fontSize: "12px", color: "#a1a1aa", fontWeight: 500 }}>
+            <span style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 500 }}>
               {cat.count} {cat.count === 1 ? "establecimiento" : "establecimientos"}
             </span>
           </div>
-          <div style={{ width: "100%", height: "8px", backgroundColor: "rgba(255,255,255,0.04)", borderRadius: "9999px", overflow: "hidden" }}>
+          <div style={{ width: "100%", height: "8px", backgroundColor: colors.border, borderRadius: "9999px", overflow: "hidden" }}>
             <div
               style={{
                 height: "100%",

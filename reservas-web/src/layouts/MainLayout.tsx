@@ -1,47 +1,53 @@
 import { useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
 
 export default function MainLayout() {
   const { user } = useAuth();
+  const { colors, theme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  // Guardarraíl directo: Si no hay usuario activo, redirigir inmediatamente
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
+  const bg = theme === "dark" ? "#09090b" : "#f5f5f5";
+  const scrollTrack = theme === "dark" ? "#09090b" : "#e5e5e5";
+  const scrollThumb = theme === "dark" ? "#27272a" : "#d4d4d4";
+  const scrollThumbHover = theme === "dark" ? "#3f3f46" : "#a3a3a3";
+
   return (
-    <div 
+    <div
       style={{
         height: "100vh",
         width: "100vw",
         display: "flex",
-        backgroundColor: "#09090b", // zinc-950 puro
-        color: "#f4f4f5",           // zinc-100
+        backgroundColor: bg,
+        color: colors.text,
         overflow: "hidden",
         userSelect: "none",
         fontFamily: "sans-serif",
-        boxSizing: "border-box"
+        boxSizing: "border-box",
+        transition: "background-color 0.3s ease, color 0.3s ease"
       }}
     >
-      {/* Inyección de estilos de scroll directos en el DOM para la consistencia visual */}
       <style>{`
         .view-scrollbar::-webkit-scrollbar {
           width: 8px;
           height: 8px;
         }
         .view-scrollbar::-webkit-scrollbar-track {
-          background: #09090b;
+          background: ${scrollTrack};
         }
         .view-scrollbar::-webkit-scrollbar-thumb {
-          background: #27272a;
+          background: ${scrollThumb};
           border-radius: 9999px;
         }
         .view-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #3f3f46;
+          background: ${scrollThumbHover};
         }
 
         .layout-content {
@@ -62,12 +68,10 @@ export default function MainLayout() {
           }
         }
       `}</style>
-      
-      {/* Sidebar - Mantiene su estado y se acopla al flujo */}
+
       <Sidebar isOpen={sidebarOpen} />
 
-      {/* Contenedor Secundario (Header + Área de Contenido) */}
-      <div 
+      <div
         style={{
           flex: 1,
           display: "flex",
@@ -76,33 +80,28 @@ export default function MainLayout() {
           height: "100%",
           overflow: "hidden",
           position: "relative",
-          backgroundColor: "#09090b"
+          backgroundColor: bg,
+          transition: "background-color 0.3s ease"
         }}
       >
-        
-        {/* Header - Barra superior unificada con transparencias */}
         <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-        {/* Área Principal de Scroll para las Vistas (Dashboard, Catálogo, etc.) */}
-        <main 
+        <main
           className="view-scrollbar"
           style={{
             flex: 1,
             overflowY: "auto",
             width: "100%",
-            backgroundColor: "#09090b",
+            backgroundColor: bg,
             display: "flex",
-            flexDirection: "column"
+            flexDirection: "column",
+            transition: "background-color 0.3s ease"
           }}
         >
           <div className="layout-content">
-            
-            {/* Aquí se inyectan dinámicamente las páginas del panel */}
             <Outlet />
-            
           </div>
         </main>
-        
       </div>
     </div>
   );

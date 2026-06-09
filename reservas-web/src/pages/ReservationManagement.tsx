@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../api/axios"; 
 import toast from "react-hot-toast";
+import { useTheme } from "../context/ThemeContext";
 import { 
   CalendarCheck, 
   Search, 
@@ -36,6 +37,7 @@ interface Reservation {
 }
 
 export default function ReservationManagement() {
+  const { colors } = useTheme();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -121,31 +123,31 @@ export default function ReservationManagement() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box", position: "relative" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box", position: "relative", transition: "background-color 0.3s ease, color 0.3s ease" }}>
       
       {/* ─── ENCABEZADO ─── */}
       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <CalendarCheck size={24} style={{ color: "#2563eb" }} />
-          <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#ffffff", margin: 0, letterSpacing: "-0.5px" }}>
+          <            h1 style={{ fontSize: "28px", fontWeight: 800, color: colors.text, margin: 0, letterSpacing: "-0.5px" }}>
             Gestión de Reservas
           </h1>
         </div>
-        <p style={{ fontSize: "14px", color: "#a1a1aa", margin: 0 }}>
+        <p style={{ fontSize: "14px", color: colors.textMuted, margin: 0 }}>
           Monitorea las solicitudes de cupos de tus clientes, aprueba transacciones pendientes y gestiona el calendario general.
         </p>
       </div>
 
       {/* ─── BARRA DE BÚSQUEDA ─── */}
-      <div style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "12px", padding: "16px", display: "flex", gap: "12px", alignItems: "center", boxSizing: "border-box" }}>
+      <div style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "16px", display: "flex", gap: "12px", alignItems: "center", boxSizing: "border-box" }}>
         <div style={{ position: "relative", flex: 1, display: "flex", alignItems: "center" }}>
-          <Search size={18} style={{ position: "absolute", left: "14px", color: "#71717a" }} />
+          <Search size={18} style={{ position: "absolute", left: "14px", color: colors.textMuted }} />
           <input
             type="text"
             placeholder="Buscar por cliente, recurso o establecimiento..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "8px", padding: "12px 12px 12px 42px", color: "#ffffff", fontSize: "14px", outline: "none", boxSizing: "border-box" }}
+            style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px 12px 12px 42px", color: colors.text, fontSize: "14px", outline: "none", boxSizing: "border-box" }}
           />
         </div>
       </div>
@@ -162,9 +164,9 @@ export default function ReservationManagement() {
               style={{
                 padding: "8px 16px",
                 borderRadius: "9999px",
-                border: active ? "1px solid rgba(37, 99, 235, 0.4)" : "1px solid rgba(255,255,255,0.06)",
-                backgroundColor: active ? "rgba(37, 99, 235, 0.15)" : "rgba(255,255,255,0.03)",
-                color: active ? "#60a5fa" : "#a1a1aa",
+                border: active ? "1px solid rgba(37, 99, 235, 0.4)" : `1px solid ${colors.border}`,
+                backgroundColor: active ? "rgba(37, 99, 235, 0.15)" : colors.bgInput,
+                color: active ? "#60a5fa" : colors.textMuted,
                 fontSize: "13px",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -178,17 +180,17 @@ export default function ReservationManagement() {
       </div>
 
       {/* ─── TABLA DE RESERVAS ─── */}
-      <div style={{ backgroundColor: "rgba(23, 23, 23, 0.6)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "16px", overflow: "hidden", boxShadow: "0 20px 40px -15px rgba(0,0,0,0.7)", boxSizing: "border-box", width: "100%" }}>
+      <div style={{ backgroundColor: colors.bgCard, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: `1px solid ${colors.border}`, borderRadius: "16px", overflow: "hidden", boxShadow: "0 20px 40px -15px rgba(0,0,0,0.7)", boxSizing: "border-box", width: "100%" }}>
         <div style={{ overflowX: "auto", width: "100%" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
             <thead>
-              <tr style={{ backgroundColor: "#141414", borderBottom: "1px solid rgba(255, 255, 255, 0.05)" }}>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600 }}>Cliente</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600 }}>Recurso / Negocio</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600 }}>Horario</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "right" }}>Total</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "center" }}>Estado</th>
-                <th style={{ padding: "16px 20px", color: "#a1a1aa", fontWeight: 600, textAlign: "center" }}>Acciones rápidas</th>
+              <tr style={{ backgroundColor: colors.bgCard, borderBottom: `1px solid ${colors.border}` }}>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600 }}>Cliente</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600 }}>Recurso / Negocio</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600 }}>Horario</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600, textAlign: "right" }}>Total</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600, textAlign: "center" }}>Estado</th>
+                <th style={{ padding: "16px 20px", color: colors.textMuted, fontWeight: 600, textAlign: "center" }}>Acciones rápidas</th>
               </tr>
             </thead>
             <tbody>
@@ -204,39 +206,39 @@ export default function ReservationManagement() {
                       key={res.id}
                       onMouseEnter={() => setFocusedRow(res.id)}
                       onMouseLeave={() => setFocusedRow(null)}
-                      style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.03)", backgroundColor: isRowFocused ? "rgba(255, 255, 255, 0.015)" : "transparent", transition: "background-color 0.15s ease" }}
+                      style={{ borderBottom: `1px solid ${colors.border}`, backgroundColor: isRowFocused ? colors.bgInput : "transparent", transition: "background-color 0.15s ease" }}
                     >
                       {/* Cliente */}
                       <td style={{ padding: "16px 20px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                          <div style={{ width: "32px", height: "32px", borderRadius: "50%", backgroundColor: "#27272a", display: "flex", alignItems: "center", justifyContent: "center", color: "#a1a1aa" }}>
+                          <div style={{ width: "32px", height: "32px", borderRadius: "50%", backgroundColor: colors.border, display: "flex", alignItems: "center", justifyContent: "center", color: colors.textMuted }}>
                             <User size={14} />
                           </div>
-                          <span style={{ color: "#ffffff", fontWeight: 600 }}>{finalClientName}</span>
+                          <span style={{ color: colors.text, fontWeight: 600 }}>{finalClientName}</span>
                         </div>
                       </td>
 
                       {/* Recurso / Negocio */}
                       <td style={{ padding: "16px 20px" }}>
                         <div style={{ display: "flex", flexDirection: "column" }}>
-                          <span style={{ color: "#e4e4e7", fontWeight: 500 }}>{res.resourceName || "Recurso"}</span>
-                          <span style={{ color: "#71717a", fontSize: "12px", marginTop: "2px" }}>{res.businessName || "Establecimiento"}</span>
+                          <span style={{ color: colors.textSecondary, fontWeight: 500 }}>{res.resourceName || "Recurso"}</span>
+                          <span style={{ color: colors.textMuted, fontSize: "12px", marginTop: "2px" }}>{res.businessName || "Establecimiento"}</span>
                         </div>
                       </td>
 
                       {/* Horario */}
                       <td style={{ padding: "16px 20px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#e4e4e7" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", color: colors.textSecondary }}>
                           <Clock size={14} style={{ color: "#2563eb" }} />
                           <div style={{ display: "flex", flexDirection: "column" }}>
                             <span>{`${formatTime(res.startTime)} - ${formatTime(res.endTime)}`}</span>
-                            <span style={{ fontSize: "11px", color: "#71717a", marginTop: "1px" }}>{res.reservationDate}</span>
+                            <span style={{ fontSize: "11px", color: colors.textMuted, marginTop: "1px" }}>{res.reservationDate}</span>
                           </div>
                         </div>
                       </td>
 
                       {/* Total */}
-                      <td style={{ padding: "16px 20px", textAlign: "right", fontWeight: 700, color: hasPrice ? "#34d399" : "#a1a1aa" }}>
+                      <td style={{ padding: "16px 20px", textAlign: "right", fontWeight: 700, color: hasPrice ? "#34d399" : colors.textMuted }}>
                         {hasPrice ? `$${res.amount!.toLocaleString()}` : "Gratis"}
                       </td>
 
@@ -255,7 +257,7 @@ export default function ReservationManagement() {
                             onClick={() => setSelectedReservation(res)}
                             onMouseEnter={() => setActionHover({ row: res.id, btn: "view" })}
                             onMouseLeave={() => setActionHover(null)}
-                            style={{ background: "none", border: "1px solid rgba(255,255,255,0.03)", cursor: "pointer", padding: "6px", borderRadius: "6px", backgroundColor: actionHover?.row === res.id && actionHover?.btn === "view" ? "rgba(255,255,255,0.05)" : "#1c1c1e", color: "#a1a1aa", transition: "all 0.15s" }}
+                            style={{ background: "none", border: `1px solid ${colors.border}`, cursor: "pointer", padding: "6px", borderRadius: "6px", backgroundColor: actionHover?.row === res.id && actionHover?.btn === "view" ? colors.border : colors.bgInput, color: colors.textMuted, transition: "all 0.15s" }}
                             title="Ver detalles completos"
                           >
                             <Eye size={14} />
@@ -267,7 +269,7 @@ export default function ReservationManagement() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={6} style={{ padding: "32px", textAlign: "center", color: "#71717a" }}>
+                  <td colSpan={6} style={{ padding: "32px", textAlign: "center", color: colors.textMuted }}>
                     No se encontraron registros de reservas.
                   </td>
                 </tr>
@@ -280,40 +282,40 @@ export default function ReservationManagement() {
       {/* ─── MODAL PREMIUM DE DETALLES DE AUDITORÍA (EYE COMPONENT) ─── */}
       {selectedReservation && (
         <div style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", backgroundColor: "rgba(0, 0, 0, 0.75)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 9999, padding: "20px", boxSizing: "border-box" }}>
-          <div style={{ backgroundColor: "#141414", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "16px", width: "100%", maxWidth: "550px", boxShadow: "0 25px 50px -12px rgba(0,0,0,0.8)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+          <div style={{ backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "16px", width: "100%", maxWidth: "550px", boxShadow: "0 25px 50px -12px rgba(0,0,0,0.8)", overflow: "hidden", display: "flex", flexDirection: "column", transition: "background-color 0.3s ease, color 0.3s ease" }}>
             
             {/* Header del Modal */}
-            <div style={{ padding: "20px", borderBottom: "1px solid rgba(255, 255, 255, 0.05)", display: "flex", justifyContent: "space-between", alignItems: "center", backgroundColor: "#1a1a1a" }}>
+            <div style={{ padding: "20px", borderBottom: `1px solid ${colors.border}`, display: "flex", justifyContent: "space-between", alignItems: "center", backgroundColor: colors.bgInput }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <ShieldCheck size={20} style={{ color: "#2563eb" }} />
-                <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#ffffff" }}>
+                <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: colors.text }}>
                   Auditoría de Reserva #{selectedReservation.id}
                 </h2>
               </div>
               <button 
                 onClick={() => setSelectedReservation(null)}
-                style={{ background: "none", border: "none", color: "#a1a1aa", cursor: "pointer", padding: "4px", borderRadius: "5px", display: "flex", alignItems: "center", justifyContent: "center" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#ffffff")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "#a1a1aa")}
+                style={{ background: "none", border: "none", color: colors.textMuted, cursor: "pointer", padding: "4px", borderRadius: "5px", display: "flex", alignItems: "center", justifyContent: "center" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = colors.text)}
+                onMouseLeave={(e) => (e.currentTarget.style.color = colors.textMuted)}
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Cuerpo del Modal */}
-           <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "20px", overflowY: "auto", maxHeight: "65vh" }}>
+            <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "24px", overflowY: "auto", maxHeight: "65vh" }}>
               
               {/* Sección Cliente */}
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <span style={{ fontSize: "11px", fontWeight: 700, color: "#71717a", letterSpacing: "0.5px", textTransform: "uppercase" }}>Información del Solicitante</span>
-                <div style={{ backgroundColor: "rgba(255,255,255,0.02)", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.03)", display: "flex", flexDirection: "column", gap: "6px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "14px", color: "#ffffff" }}>
-                    <User size={14} style={{ color: "#a1a1aa" }} />
+                <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.5px", textTransform: "uppercase" }}>Información del Solicitante</span>
+                <div style={{ backgroundColor: colors.bgInput, padding: "16px", borderRadius: "8px", border: `1px solid ${colors.border}`, display: "flex", flexDirection: "column", gap: "10px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", color: colors.text }}>
+                    <User size={16} style={{ color: colors.textMuted }} />
                     <span style={{ fontWeight: 600 }}>{selectedReservation.customerName || selectedReservation.userName || "No registrado"}</span>
-                    <span style={{ fontSize: "12px", color: "#71717a" }}>(ID Usuario: {selectedReservation.userId || "N/A"})</span>
+                    <span style={{ fontSize: "12px", color: colors.textMuted }}>(ID Usuario: {selectedReservation.userId || "N/A"})</span>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", color: "#a1a1aa" }}>
-                    <Mail size={14} style={{ color: "#71717a" }} />
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "13px", color: colors.textMuted }}>
+                    <Mail size={16} style={{ color: colors.textMuted }} />
                     <span>{selectedReservation.userEmail || "Sin correo electrónico asignado"}</span>
                   </div>
                 </div>
@@ -321,20 +323,20 @@ export default function ReservationManagement() {
 
               {/* Sección Establecimiento y Recurso */}
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <span style={{ fontSize: "11px", fontWeight: 700, color: "#71717a", letterSpacing: "0.5px", textTransform: "uppercase" }}>Destino del Cupo</span>
-                <div style={{ backgroundColor: "rgba(255,255,255,0.02)", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.03)", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#a1a1aa" }}>
-                      <Building size={12} /> <span>Establecimiento</span>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.5px", textTransform: "uppercase" }}>Destino del Cupo</span>
+                <div style={{ backgroundColor: colors.bgInput, padding: "16px", borderRadius: "8px", border: `1px solid ${colors.border}`, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: colors.textMuted }}>
+                      <Building size={14} /> <span>Establecimiento</span>
                     </div>
-                    <span style={{ color: "#ffffff", fontWeight: 600, fontSize: "14px" }}>{selectedReservation.businessName}</span>
-                    <span style={{ fontSize: "11px", color: "#71717a" }}>ID Negocio: {selectedReservation.businessId}</span>
+                    <span style={{ color: colors.text, fontWeight: 600, fontSize: "14px" }}>{selectedReservation.businessName}</span>
+                    <span style={{ fontSize: "11px", color: colors.textMuted }}>ID Negocio: {selectedReservation.businessId}</span>
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: "#a1a1aa" }}>
-                      <Layers size={12} /> <span>Recurso / Tipo</span>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: colors.textMuted }}>
+                      <Layers size={14} /> <span>Recurso / Tipo</span>
                     </div>
-                    <span style={{ color: "#ffffff", fontWeight: 600, fontSize: "14px" }}>{selectedReservation.resourceName}</span>
+                    <span style={{ color: colors.text, fontWeight: 600, fontSize: "14px" }}>{selectedReservation.resourceName}</span>
                     <span style={{ fontSize: "11px", color: "#2563eb", fontWeight: 500 }}>{selectedReservation.resourceType || "GENERAL"}</span>
                   </div>
                 </div>
@@ -342,23 +344,23 @@ export default function ReservationManagement() {
 
               {/* Tiempos y Estado */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#71717a", letterSpacing: "0.5px", textTransform: "uppercase" }}>Fecha y Horario</span>
-                  <div style={{ backgroundColor: "rgba(255,255,255,0.02)", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.03)", display: "flex", flexDirection: "column", gap: "4px", fontSize: "13px", color: "#e4e4e7" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                      <Calendar size={13} style={{ color: "#71717a" }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.5px", textTransform: "uppercase" }}>Fecha y Horario</span>
+                  <div style={{ backgroundColor: colors.bgInput, padding: "16px", borderRadius: "8px", border: `1px solid ${colors.border}`, display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: colors.textSecondary }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <Calendar size={14} style={{ color: colors.textMuted }} />
                       <span>{selectedReservation.reservationDate}</span>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                      <Clock size={13} style={{ color: "#71717a" }} />
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <Clock size={14} style={{ color: colors.textMuted }} />
                       <span>{`${formatTime(selectedReservation.startTime)} a ${formatTime(selectedReservation.endTime)}`}</span>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#71717a", letterSpacing: "0.5px", textTransform: "uppercase" }}>Estado Transaccional</span>
-                  <div style={{ backgroundColor: "rgba(255,255,255,0.02)", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.03)", display: "flex", flexDirection: "column", justifyContent: "center", height: "100%", boxSizing: "border-box" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.5px", textTransform: "uppercase" }}>Estado Transaccional</span>
+                  <div style={{ backgroundColor: colors.bgInput, padding: "16px", borderRadius: "8px", border: `1px solid ${colors.border}`, display: "flex", flexDirection: "column", justifyContent: "center", height: "100%", boxSizing: "border-box" }}>
                     <span style={{ padding: "6px 12px", borderRadius: "6px", fontSize: "12px", fontWeight: 700, textAlign: "center", backgroundColor: getStatusConfig(selectedReservation.status).bg, color: getStatusConfig(selectedReservation.status).color, border: getStatusConfig(selectedReservation.status).border }}>
                       {getStatusConfig(selectedReservation.status).text.toUpperCase()}
                     </span>
@@ -367,23 +369,23 @@ export default function ReservationManagement() {
               </div>
 
               {/* Fechas de Sistema (Auditoría Técnica) */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
-                <span style={{ fontSize: "11px", fontWeight: 700, color: "#71717a", letterSpacing: "0.5px", textTransform: "uppercase" }}>Registro de Auditoría Técnica</span>
-                <div style={{ borderTop: "1px dashed rgba(255,255,255,0.08)", paddingTop: "10px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", fontSize: "11px", color: "#71717a" }}>
-                  <div>Creación: <span style={{ color: "#a1a1aa" }}>{formatInstant(selectedReservation.createdAt)}</span></div>
-                  <div>Última Modif: <span style={{ color: "#a1a1aa" }}>{formatInstant(selectedReservation.updatedAt)}</span></div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: colors.textMuted, letterSpacing: "0.5px", textTransform: "uppercase" }}>Registro de Auditoría Técnica</span>
+                <div style={{ backgroundColor: colors.bgInput, padding: "16px", borderRadius: "8px", border: `1px solid ${colors.border}`, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", fontSize: "12px", color: colors.textMuted }}>
+                  <div>Creación: <span style={{ color: colors.textSecondary, fontWeight: 500 }}>{formatInstant(selectedReservation.createdAt)}</span></div>
+                  <div>Última Modif: <span style={{ color: colors.textSecondary, fontWeight: 500 }}>{formatInstant(selectedReservation.updatedAt)}</span></div>
                 </div>
               </div>
 
             </div>
 
             {/* Footer / Botones del Modal */}
-            <div style={{ padding: "16px 20px", borderTop: "1px solid rgba(255, 255, 255, 0.05)", display: "flex", gap: "10px", justifyContent: "flex-end", backgroundColor: "#1a1a1a" }}>
+            <div style={{ padding: "16px 20px", borderTop: `1px solid ${colors.border}`, display: "flex", gap: "10px", justifyContent: "flex-end", backgroundColor: colors.bgInput }}>
               <button
                 onClick={() => setSelectedReservation(null)}
-                style={{ backgroundColor: "#27272a", border: "none", color: "#ffffff", padding: "8px 14px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#3f3f46")}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#27272a")}
+                style={{ backgroundColor: colors.border, border: "none", color: colors.text, padding: "8px 14px", borderRadius: "6px", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.borderHover)}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = colors.border)}
               >
                 Cerrar
               </button>

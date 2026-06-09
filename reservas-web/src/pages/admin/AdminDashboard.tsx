@@ -3,7 +3,8 @@ import { BusinessChart } from "../../components/dashboard/BusinessChart";
 import { ReservationChart } from "../../components/dashboard/ReservationChart";
 import { toast } from "react-hot-toast";
 import api from "../../api/axios"; 
-import { formatCurrency } from "../../utils/formatCurrency"; 
+import { formatCurrency } from "../../utils/formatCurrency";
+import { useTheme } from "../../context/ThemeContext";
 
 import {
   Store,
@@ -42,13 +43,14 @@ function LocalKPICard({
   glowColor: string; 
   isCurrency?: boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <div
       style={{
-        backgroundColor: "rgba(23, 23, 23, 0.75)",
+        backgroundColor: colors.bgCard,
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
-        border: "1px solid rgba(255, 255, 255, 0.04)",
+        border: `1px solid ${colors.border}`,
         borderRadius: "12px",
         padding: "20px",
         display: "flex",
@@ -57,7 +59,8 @@ function LocalKPICard({
         boxShadow: "0 10px 30px -10px rgba(0,0,0,0.7)",
         position: "relative",
         overflow: "hidden",
-        boxSizing: "border-box"
+        boxSizing: "border-box",
+        transition: "background-color 0.3s ease, color 0.3s ease"
       }}
     >
       <div 
@@ -74,14 +77,14 @@ function LocalKPICard({
         }}
       />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: "13px", fontWeight: 600, color: "#a1a1aa", letterSpacing: "0.2px" }}>
+        <span style={{ fontSize: "13px", fontWeight: 600, color: colors.textMuted, letterSpacing: "0.2px" }}>
           {title}
         </span>
         <div style={{ color: glowColor, display: "flex", alignItems: "center" }}>
           {icon}
         </div>
       </div>
-      <div style={{ fontSize: "28px", fontWeight: 700, color: "#ffffff", letterSpacing: "-0.5px" }}>
+      <div style={{ fontSize: "28px", fontWeight: 700, color: colors.text, letterSpacing: "-0.5px" }}>
         {isCurrency ? formatCurrency(value) : value}
       </div>
     </div>
@@ -89,6 +92,7 @@ function LocalKPICard({
 }
 
 export default function AdminDashboard() {
+  const { colors } = useTheme();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -141,12 +145,12 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "32px", width: "100%", boxSizing: "border-box" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "32px", width: "100%", boxSizing: "border-box", transition: "background-color 0.3s ease, color 0.3s ease" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        <h1 style={{ fontSize: "36px", fontWeight: 800, color: "#ffffff", margin: 0, letterSpacing: "-1px" }}>
+        <h1 style={{ fontSize: "36px", fontWeight: 800, color: colors.text, margin: 0, letterSpacing: "-1px" }}>
           Dashboard
         </h1>
-        <p style={{ fontSize: "14px", color: "#a1a1aa", margin: 0, fontWeight: 400 }}>
+        <p style={{ fontSize: "14px", color: colors.textMuted, margin: 0, fontWeight: 400 }}>
           Resumen operativo global y control analítico de la plataforma MultiReserve.
         </p>
       </div>
@@ -182,8 +186,8 @@ export default function AdminDashboard() {
           width: "100%"
         }}
       >
-        <div style={{ backgroundColor: "rgba(23, 23, 23, 0.5)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", border: "1px solid rgba(255, 255, 255, 0.03)", borderRadius: "16px", padding: "24px", boxShadow: "0 20px 40px -15px rgba(0,0,0,0.8)", boxSizing: "border-box" }}>
-          <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#ffffff", margin: "0 0 20px 0", letterSpacing: "-0.3px" }}>
+        <div style={{ backgroundColor: colors.bgCard, backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", border: `1px solid ${colors.border}`, borderRadius: "16px", padding: "24px", boxShadow: "0 20px 40px -15px rgba(0,0,0,0.8)", boxSizing: "border-box", transition: "background-color 0.3s ease, color 0.3s ease" }}>
+          <h3 style={{ fontSize: "18px", fontWeight: 700, color: colors.text, margin: "0 0 20px 0", letterSpacing: "-0.3px" }}>
             Negocios por Categoría
           </h3>
           <div style={{ width: "100%", position: "relative" }}>
@@ -191,8 +195,8 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div style={{ backgroundColor: "rgba(23, 23, 23, 0.5)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", border: "1px solid rgba(255, 255, 255, 0.03)", borderRadius: "16px", padding: "24px", boxShadow: "0 20px 40px -15px rgba(0,0,0,0.8)", boxSizing: "border-box" }}>
-          <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#ffffff", margin: "0 0 20px 0", letterSpacing: "-0.3px" }}>
+        <div style={{ backgroundColor: colors.bgCard, backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", border: `1px solid ${colors.border}`, borderRadius: "16px", padding: "24px", boxShadow: "0 20px 40px -15px rgba(0,0,0,0.8)", boxSizing: "border-box", transition: "background-color 0.3s ease, color 0.3s ease" }}>
+          <h3 style={{ fontSize: "18px", fontWeight: 700, color: colors.text, margin: "0 0 20px 0", letterSpacing: "-0.3px" }}>
             Flujo Mensual de Reservas
           </h3>
           <div style={{ width: "100%", position: "relative" }}>

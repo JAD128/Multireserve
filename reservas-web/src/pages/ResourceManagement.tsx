@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import { useTheme } from "../context/ThemeContext";
 import toast from "react-hot-toast";
 import { 
   Layers, 
@@ -37,6 +38,7 @@ interface Resource {
 
 export default function ResourceManagement() {
   const navigate = useNavigate();
+  const { colors } = useTheme();
 
   // Estados de datos de la API
   const [resources, setResources] = useState<Resource[]>([]);
@@ -168,18 +170,18 @@ export default function ResourceManagement() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box", transition: "background-color 0.3s ease, color 0.3s ease" }}>
       
       {/* ─── ENCABEZADO PRINCIPAL ─── */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Layers size={24} style={{ color: "#2563eb" }} />
-            <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#ffffff", margin: 0, letterSpacing: "-0.5px" }}>
+            <h1 style={{ fontSize: "28px", fontWeight: 800, color: colors.text, margin: 0, letterSpacing: "-0.5px" }}>
               Gestión de Recursos
             </h1>
           </div>
-          <p style={{ fontSize: "14px", color: "#a1a1aa", margin: 0 }}>
+          <p style={{ fontSize: "14px", color: colors.textMuted, margin: 0 }}>
             Configura los inventarios de MultiReserve, asigna tarifas por hora y administra la disponibilidad técnica.
           </p>
         </div>
@@ -210,15 +212,15 @@ export default function ResourceManagement() {
       </div>
 
       {/* ─── BARRA DE BÚSQUEDA ─── */}
-      <div style={{ backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "12px", padding: "16px", display: "flex", gap: "12px", alignItems: "center", boxSizing: "border-box" }}>
+      <div style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "16px", display: "flex", gap: "12px", alignItems: "center", boxSizing: "border-box" }}>
         <div style={{ position: "relative", flex: 1, display: "flex", alignItems: "center" }}>
-          <Search size={18} style={{ position: "absolute", left: "14px", color: "#71717a" }} />
+          <Search size={18} style={{ position: "absolute", left: "14px", color: colors.textMuted }} />
           <input
             type="text"
             placeholder="Buscar por recurso o nombre del establecimiento socio..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "8px", padding: "12px 12px 12px 42px", color: "#ffffff", fontSize: "14px", outline: "none", boxSizing: "border-box" }}
+            style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px 12px 12px 42px", color: colors.text, fontSize: "14px", outline: "none", boxSizing: "border-box" }}
           />
         </div>
       </div>
@@ -236,10 +238,10 @@ export default function ResourceManagement() {
                 onMouseEnter={() => setHoveredCardId(resource.id)}
                 onMouseLeave={() => setHoveredCardId(null)}
                 style={{
-                  backgroundColor: "rgba(23, 23, 23, 0.6)",
+                  backgroundColor: colors.bgCard,
                   backdropFilter: "blur(12px)",
                   WebkitBackdropFilter: "blur(12px)",
-                  border: isCardHovered ? "1px solid rgba(37, 99, 235, 0.3)" : "1px solid rgba(255, 255, 255, 0.04)",
+                  border: isCardHovered ? "1px solid rgba(37, 99, 235, 0.3)" : `1px solid ${colors.border}`,
                   borderRadius: "16px",
                   padding: "20px",
                   display: "flex",
@@ -253,7 +255,7 @@ export default function ResourceManagement() {
               >
                 {/* Cabecera Tarjeta */}
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "11px", backgroundColor: "#1e1e1f", color: "#a1a1aa", padding: "4px 8px", borderRadius: "6px", fontWeight: 500 }}>
+                  <span style={{ fontSize: "11px", backgroundColor: colors.bgInput, color: colors.textMuted, padding: "4px 8px", borderRadius: "6px", fontWeight: 500 }}>
                     {getTypeLabel(resource.type)}
                   </span>
                   
@@ -275,15 +277,15 @@ export default function ResourceManagement() {
 
                 {/* Info */}
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                  <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "#ffffff", letterSpacing: "-0.3px" }}>
+                  <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: colors.text, letterSpacing: "-0.3px" }}>
                     {resource.name}
                   </h3>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#71717a", marginTop: "4px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", color: colors.textMuted, marginTop: "4px" }}>
                     <Building2 size={14} />
                     <span style={{ fontSize: "12px" }}>{resource.businessName}</span>
                   </div>
                   {resource.openingHour && (
-                    <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#a1a1aa", fontSize: "11px", marginTop: "2px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", color: colors.textMuted, fontSize: "11px", marginTop: "2px" }}>
                       <Clock size={12} style={{ color: "#3b82f6" }} />
                       <span>{resource.openingHour} - {resource.closingHour}</span>
                     </div>
@@ -291,23 +293,23 @@ export default function ResourceManagement() {
                 </div>
 
                 {/* Métricas */}
-                <div style={{ display: "flex", justifyContent: "space-between", backgroundColor: "#141414", padding: "12px", borderRadius: "10px", boxSizing: "border-box" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", backgroundColor: colors.bgCard, padding: "12px", borderRadius: "10px", boxSizing: "border-box" }}>
                   <div style={{ display: "flex", flexDirection: "column" }}>
-                    <span style={{ fontSize: "11px", color: "#71717a" }}>Capacidad</span>
-                    <span style={{ fontSize: "14px", fontWeight: 600, color: "#ffffff", display: "flex", alignItems: "center", gap: "4px", marginTop: "2px" }}>
+                    <span style={{ fontSize: "11px", color: colors.textMuted }}>Capacidad</span>
+                    <span style={{ fontSize: "14px", fontWeight: 600, color: colors.text, display: "flex", alignItems: "center", gap: "4px", marginTop: "2px" }}>
                       <UserCheck size={14} style={{ color: "#3b82f6" }} />
                       {resource.capacity} paxs
                     </span>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-                    <span style={{ fontSize: "11px", color: "#71717a" }}>Precio / Hora</span>
+                    <span style={{ fontSize: "11px", color: colors.textMuted }}>Precio / Hora</span>
                     <span style={{ fontSize: "14px", fontWeight: 700, color: "#34d399", marginTop: "2px" }}>
                       {resource.pricePerHour > 0 ? `$${resource.pricePerHour.toLocaleString()}` : "Gratuito"}
                     </span>
                   </div>
                 </div>
 
-                <div style={{ height: "1px", backgroundColor: "rgba(255,255,255,0.03)", width: "100%" }} />
+                <div style={{ height: "1px", backgroundColor: colors.border, width: "100%" }} />
 
                 {/* Acciones Reales */}
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
@@ -315,7 +317,7 @@ export default function ResourceManagement() {
                     onClick={() => openEditModal(resource)}
                     onMouseEnter={() => setHoveredAction({ cardId: resource.id, btn: "edit" })}
                     onMouseLeave={() => setHoveredAction(null)}
-                    style={{ backgroundColor: hoveredAction?.cardId === resource.id && hoveredAction?.btn === "edit" ? "rgba(37, 99, 235, 0.15)" : "#1a1a1a", border: "1px solid rgba(255,255,255,0.02)", padding: "8px 12px", borderRadius: "8px", color: hoveredAction?.cardId === resource.id && hoveredAction?.btn === "edit" ? "#3b82f6" : "#e4e4e7", cursor: "pointer", fontSize: "12px", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px", transition: "all 0.2s" }}
+                    style={{ backgroundColor: hoveredAction?.cardId === resource.id && hoveredAction?.btn === "edit" ? "rgba(37, 99, 235, 0.15)" : colors.bgInput, border: `1px solid ${colors.border}`, padding: "8px 12px", borderRadius: "8px", color: hoveredAction?.cardId === resource.id && hoveredAction?.btn === "edit" ? "#3b82f6" : colors.textSecondary, cursor: "pointer", fontSize: "12px", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px", transition: "all 0.2s" }}
                   >
                     <Edit3 size={14} />
                     <span>Editar</span>
@@ -325,7 +327,7 @@ export default function ResourceManagement() {
                     onClick={() => handleDelete(resource.id, resource.name)}
                     onMouseEnter={() => setHoveredAction({ cardId: resource.id, btn: "delete" })}
                     onMouseLeave={() => setHoveredAction(null)}
-                    style={{ backgroundColor: hoveredAction?.cardId === resource.id && hoveredAction?.btn === "delete" ? "rgba(239, 68, 68, 0.15)" : "#1a1a1a", border: "1px solid rgba(255,255,255,0.02)", padding: "8px 12px", borderRadius: "8px", color: hoveredAction?.cardId === resource.id && hoveredAction?.btn === "delete" ? "#ef4444" : "#a1a1aa", cursor: "pointer", fontSize: "12px", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px", transition: "all 0.2s" }}
+                    style={{ backgroundColor: hoveredAction?.cardId === resource.id && hoveredAction?.btn === "delete" ? "rgba(239, 68, 68, 0.15)" : colors.bgInput, border: `1px solid ${colors.border}`, padding: "8px 12px", borderRadius: "8px", color: hoveredAction?.cardId === resource.id && hoveredAction?.btn === "delete" ? "#ef4444" : colors.textMuted, cursor: "pointer", fontSize: "12px", fontWeight: 600, display: "flex", alignItems: "center", gap: "6px", transition: "all 0.2s" }}
                   >
                     <Trash2 size={14} />
                     <span>Eliminar</span>
@@ -336,7 +338,7 @@ export default function ResourceManagement() {
             );
           })
         ) : (
-          <div style={{ gridColumn: "1 / -1", padding: "40px", backgroundColor: "rgba(23, 23, 23, 0.4)", borderRadius: "12px", textAlign: "center", color: "#71717a" }}>
+          <div style={{ gridColumn: "1 / -1", padding: "40px", backgroundColor: colors.bgCard, borderRadius: "12px", textAlign: "center", color: colors.textMuted }}>
             No se encontraron recursos registrados en la base de datos.
           </div>
         )}
@@ -345,27 +347,27 @@ export default function ResourceManagement() {
       {/* ─── MODAL PREMIUM DE EDICIÓN FLOTANTE ─── */}
       {isEditModalOpen && editingResource && (
         <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0, 0, 0, 0.75)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50, padding: "20px" }}>
-          <div style={{ backgroundColor: "#0f172a", border: "1px solid #1e293b", borderRadius: "16px", width: "100%", maxWidth: "550px", padding: "24px", boxSizing: "border-box", color: "#fff", maxHeight: "90vh", overflowY: "auto" }}>
+          <div style={{ backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "16px", width: "100%", maxWidth: "550px", padding: "24px", boxSizing: "border-box", color: colors.text, maxHeight: "90vh", overflowY: "auto", transition: "background-color 0.3s ease" }}>
             
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", borderBottom: "1px solid #1e293b", paddingBottom: "12px" }}>
-              <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 700, display: "flex", alignItems: "center", gap: "10px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", borderBottom: `1px solid ${colors.border}`, paddingBottom: "12px" }}>
+              <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 700, display: "flex", alignItems: "center", gap: "10px", color: colors.text }}>
                 <Edit3 size={20} style={{ color: "#3b82f6" }} /> Editar Recurso
               </h2>
-              <button onClick={() => setIsEditModalOpen(false)} style={{ backgroundColor: "transparent", border: "none", color: "#64748b", cursor: "pointer" }}>
+              <button onClick={() => setIsEditModalOpen(false)} style={{ backgroundColor: "transparent", border: "none", color: colors.textMuted, cursor: "pointer" }}>
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleUpdateSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
-                <label style={{ fontSize: "12px", color: "#94a3b8", fontWeight: 600 }}>Nombre del Recurso</label>
-                <input type="text" required style={{ width: "100%", backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "8px", padding: "10px", color: "#fff", marginTop: "6px", boxSizing: "border-box" }} value={editingResource.name} onChange={(e) => setEditingResource({ ...editingResource, name: e.target.value })} />
+                <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 600 }}>Nombre del Recurso</label>
+                <input type="text" required style={{ width: "100%", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px", color: colors.text, marginTop: "6px", boxSizing: "border-box" }} value={editingResource.name} onChange={(e) => setEditingResource({ ...editingResource, name: e.target.value })} />
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                 <div>
-                  <label style={{ fontSize: "12px", color: "#94a3b8", fontWeight: 600 }}>Categoría / Tipo</label>
-                  <select style={{ width: "100%", backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "8px", padding: "10px", color: "#fff", marginTop: "6px", cursor: "pointer" }} value={editingResource.type} onChange={(e) => setEditingResource({ ...editingResource, type: e.target.value as any })}>
+                  <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 600 }}>Categoría / Tipo</label>
+                  <select style={{ width: "100%", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px", color: colors.text, marginTop: "6px", cursor: "pointer" }} value={editingResource.type} onChange={(e) => setEditingResource({ ...editingResource, type: e.target.value as any })}>
                     <option value="COURT">Cancha</option>
                     <option value="ROOM">Sala / Salón</option>
                     <option value="CABIN">Cabaña</option>
@@ -373,8 +375,8 @@ export default function ResourceManagement() {
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontSize: "12px", color: "#94a3b8", fontWeight: 600 }}>Estado Operativo</label>
-                  <select style={{ width: "100%", backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "8px", padding: "10px", color: "#fff", marginTop: "6px", cursor: "pointer" }} value={editingResource.status} onChange={(e) => setEditingResource({ ...editingResource, status: e.target.value as any })}>
+                  <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 600 }}>Estado Operativo</label>
+                  <select style={{ width: "100%", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px", color: colors.text, marginTop: "6px", cursor: "pointer" }} value={editingResource.status} onChange={(e) => setEditingResource({ ...editingResource, status: e.target.value as any })}>
                     <option value="ACTIVE">Disponible</option>
                     <option value="MAINTENANCE">Mantenimiento</option>
                     <option value="INACTIVE">Inactivo</option>
@@ -384,33 +386,33 @@ export default function ResourceManagement() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                 <div>
-                  <label style={{ fontSize: "12px", color: "#94a3b8", fontWeight: 600 }}>Precio por Hora ($)</label>
-                  <input type="number" required min="0" style={{ width: "100%", backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "8px", padding: "10px", color: "#fff", marginTop: "6px", boxSizing: "border-box" }} value={editingResource.pricePerHour} onChange={(e) => setEditingResource({ ...editingResource, pricePerHour: Number(e.target.value) || 0 })} />
+                  <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 600 }}>Precio por Hora ($)</label>
+                  <input type="number" required min="0" style={{ width: "100%", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px", color: colors.text, marginTop: "6px", boxSizing: "border-box" }} value={editingResource.pricePerHour} onChange={(e) => setEditingResource({ ...editingResource, pricePerHour: Number(e.target.value) || 0 })} />
                 </div>
                 <div>
-                  <label style={{ fontSize: "12px", color: "#94a3b8", fontWeight: 600 }}>Capacidad Máxima</label>
-                  <input type="number" required min="1" style={{ width: "100%", backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "8px", padding: "10px", color: "#fff", marginTop: "6px", boxSizing: "border-box" }} value={editingResource.capacity} onChange={(e) => setEditingResource({ ...editingResource, capacity: Number(e.target.value) || 1 })} />
+                  <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 600 }}>Capacidad Máxima</label>
+                  <input type="number" required min="1" style={{ width: "100%", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px", color: colors.text, marginTop: "6px", boxSizing: "border-box" }} value={editingResource.capacity} onChange={(e) => setEditingResource({ ...editingResource, capacity: Number(e.target.value) || 1 })} />
                 </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                 <div>
-                  <label style={{ fontSize: "12px", color: "#94a3b8", fontWeight: 600 }}>Hora Apertura</label>
-                  <input type="time" style={{ width: "100%", backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "8px", padding: "10px", color: "#fff", marginTop: "6px", boxSizing: "border-box" }} value={editingResource.openingHour || "06:00"} onChange={(e) => setEditingResource({ ...editingResource, openingHour: e.target.value })} />
+                  <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 600 }}>Hora Apertura</label>
+                  <input type="time" style={{ width: "100%", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px", color: colors.text, marginTop: "6px", boxSizing: "border-box" }} value={editingResource.openingHour || "06:00"} onChange={(e) => setEditingResource({ ...editingResource, openingHour: e.target.value })} />
                 </div>
                 <div>
-                  <label style={{ fontSize: "12px", color: "#94a3b8", fontWeight: 600 }}>Hora Cierre</label>
-                  <input type="time" style={{ width: "100%", backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "8px", padding: "10px", color: "#fff", marginTop: "6px", boxSizing: "border-box" }} value={editingResource.closingHour || "22:00"} onChange={(e) => setEditingResource({ ...editingResource, closingHour: e.target.value })} />
+                  <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 600 }}>Hora Cierre</label>
+                  <input type="time" style={{ width: "100%", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px", color: colors.text, marginTop: "6px", boxSizing: "border-box" }} value={editingResource.closingHour || "22:00"} onChange={(e) => setEditingResource({ ...editingResource, closingHour: e.target.value })} />
                 </div>
               </div>
 
               <div>
-                <label style={{ fontSize: "12px", color: "#94a3b8", fontWeight: 600 }}>URL de la Imagen</label>
-                <input type="url" style={{ width: "100%", backgroundColor: "#020617", border: "1px solid #1e293b", borderRadius: "8px", padding: "10px", color: "#fff", marginTop: "6px", boxSizing: "border-box" }} value={editingResource.imageUrl || ""} onChange={(e) => setEditingResource({ ...editingResource, imageUrl: e.target.value })} />
+                <label style={{ fontSize: "12px", color: colors.textMuted, fontWeight: 600 }}>URL de la Imagen</label>
+                <input type="url" style={{ width: "100%", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "10px", color: colors.text, marginTop: "6px", boxSizing: "border-box" }} value={editingResource.imageUrl || ""} onChange={(e) => setEditingResource({ ...editingResource, imageUrl: e.target.value })} />
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "12px" }}>
-                <button type="button" onClick={() => setIsEditModalOpen(false)} style={{ backgroundColor: "transparent", border: "1px solid #334155", color: "#94a3b8", padding: "10px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: 500 }}>
+                <button type="button" onClick={() => setIsEditModalOpen(false)} style={{ backgroundColor: "transparent", border: `1px solid ${colors.border}`, color: colors.textMuted, padding: "10px 16px", borderRadius: "8px", cursor: "pointer", fontWeight: 500 }}>
                   Cancelar
                 </button>
                 <button type="submit" disabled={updating} style={{ backgroundColor: "#2563eb", border: "none", color: "#fff", padding: "10px 20px", borderRadius: "8px", cursor: "pointer", fontWeight: 600, display: "flex", alignItems: "center", gap: "8px" }}>

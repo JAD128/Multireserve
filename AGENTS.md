@@ -29,6 +29,20 @@
 - React Query available for server state; direct axios calls also in use.
 - Tailwind v4 via `@tailwindcss/vite` plugin (no `tailwind.config.js` needed — CSS-based config).
 
+## Theme migration status
+
+### ✅ Complete — Jan 2026 session
+- Created `ThemeContext.tsx` with dark/light palettes, persisted in localStorage
+- Migrated all 19+ page/component files to use `colors.*` tokens
+- Light mode uses semi-transparent glass cards (`bgCard: rgba(255,255,255,0.7)`) and solid inputs (`bgInput: rgba(255,255,255,0.85)`)
+- Remaining hardcoded colors are all intentional: brand blues (`#2563eb`), semantic status colors, modal overlays (`rgba(0,0,0,0.75)`), and box-shadows
+
+### Rules
+- `bgCard` → transparent glass; `bgInput` → solid for modals/inputs/inner content
+- Border tokens via template literal: `` border: `1px solid ${colors.border}` ``
+- Hover border → `colors.borderHover`
+- All theme-aware files must pass `npm run build` (tsc -b)
+
 ## Common workflows
 
 1. Start backend → `cd multireserve && ./mvnw spring-boot:run`

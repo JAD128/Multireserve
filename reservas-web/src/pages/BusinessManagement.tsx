@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 import { getBusinesses, toggleBusinessStatus as toggleStatusApi, deleteBusiness as deleteBusinessApi } from "../services/businessService";
 import toast from "react-hot-toast";
 import {
@@ -35,6 +36,7 @@ interface Business {
 
 export default function BusinessManagement() {
   const navigate = useNavigate();
+  const { colors } = useTheme();
 
   // Estados de control de datos y carga
   const [businesses, setBusinesses] = useState<Business[]>([]);
@@ -120,18 +122,18 @@ export default function BusinessManagement() {
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px", width: "100%", boxSizing: "border-box" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "24px", width: "100%", boxSizing: "border-box", transition: "background-color 0.3s ease, color 0.3s ease" }}>
 
       {/* ─── ENCABEZADO Y BOTÓN DE ACCIÓN ─── */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Store size={24} style={{ color: "#2563eb" }} />
-            <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#ffffff", margin: 0, letterSpacing: "-0.5px" }}>
+            <h1 style={{ fontSize: "28px", fontWeight: 800, color: colors.text, margin: 0, letterSpacing: "-0.5px" }}>
               Gestión de Negocios
             </h1>
           </div>
-          <p style={{ fontSize: "14px", color: "#a1a1aa", margin: 0 }}>
+          <p style={{ fontSize: "14px", color: colors.textMuted, margin: 0 }}>
             Administra y supervisa tus establecimientos, controla sus estados operativos y coberturas asignadas.
           </p>
         </div>
@@ -163,7 +165,7 @@ export default function BusinessManagement() {
 
       {/* ─── BARRA DE BÚSQUEDA INTEGRAL CON DISEÑO RECURSOS ─── */}
       <div style={{ position: "relative", display: "flex", alignItems: "center", width: "100%" }}>
-        <Search size={18} style={{ position: "absolute", left: "16px", color: "#52525b" }} />
+        <Search size={18} style={{ position: "absolute", left: "16px", color: colors.textMuted }} />
         <input
           type="text"
           placeholder="Buscar por recurso o nombre del establecimiento socio..."
@@ -171,11 +173,11 @@ export default function BusinessManagement() {
           onChange={(e) => setSearchTerm(e.target.value)}
           style={{
             width: "100%",
-            backgroundColor: "rgba(23, 23, 23, 0.2)",
-            border: "1px solid rgba(255, 255, 255, 0.05)",
+            backgroundColor: colors.bgInput,
+            border: `1px solid ${colors.border}`,
             borderRadius: "12px",
             padding: "14px 14px 14px 48px",
-            color: "#ffffff",
+            color: colors.text,
             fontSize: "14px",
             outline: "none",
             transition: "all 0.2s",
@@ -188,15 +190,15 @@ export default function BusinessManagement() {
       {loading ? (
         <div style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center", justifyContent: "center", padding: "80px 20px" }}>
           <Loader2 size={36} className="animate-spin" style={{ color: "#2563eb" }} />
-          <p style={{ color: "#a1a1aa", fontSize: "14px", margin: 0 }}>Consultando base de datos de MultiReserve...</p>
+          <p style={{ color: colors.textMuted, fontSize: "14px", margin: 0 }}>Consultando base de datos de MultiReserve...</p>
         </div>
       ) : error ? (
         <div style={{ padding: "40px 20px", textAlign: "center", color: "#ef4444" }}>
           <p style={{ fontWeight: 600, margin: "0 0 8px 0" }}>⚠️ Error de Conectividad</p>
-          <p style={{ color: "#a1a1aa", fontSize: "13px", margin: 0 }}>{error}</p>
+          <p style={{ color: colors.textMuted, fontSize: "13px", margin: 0 }}>{error}</p>
         </div>
       ) : filteredBusinesses.length === 0 ? (
-        <div style={{ padding: "40px 20px", textAlign: "center", color: "#71717a", border: "1px dashed rgba(255, 255, 255, 0.08)", borderRadius: "16px" }}>
+        <div style={{ padding: "40px 20px", textAlign: "center", color: colors.textMuted, border: `1px dashed ${colors.border}`, borderRadius: "16px" }}>
           No se encontraron establecimientos que coincidan con la búsqueda.
         </div>
       ) : (
@@ -212,9 +214,9 @@ export default function BusinessManagement() {
             <div
               key={business.id}
               style={{
-                backgroundColor: "#131314",
+                backgroundColor: colors.bgCard,
                 borderRadius: "16px",
-                border: "1px solid rgba(255, 255, 255, 0.03)",
+                border: `1px solid ${colors.border}`,
                 padding: "24px",
                 display: "flex",
                 flexDirection: "column",
@@ -224,7 +226,7 @@ export default function BusinessManagement() {
             >
               {/* FILA DE BADGES SUPERIORES */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "11px", color: "#a1a1aa", backgroundColor: "rgba(255, 255, 255, 0.06)", padding: "4px 10px", borderRadius: "6px", fontWeight: 600 }}>
+                <span style={{ fontSize: "11px", color: colors.textMuted, backgroundColor: colors.border, padding: "4px 10px", borderRadius: "6px", fontWeight: 600 }}>
                   {formatCategory(business.category)}
                 </span>
 
@@ -245,7 +247,7 @@ export default function BusinessManagement() {
               </div>
 
               {/* IMAGEN DEL ESTABLECIMIENTO */}
-              <div style={{ width: "100%", height: "160px", borderRadius: "10px", overflow: "hidden", backgroundColor: "#1c1c1e", border: "1px solid rgba(255, 255, 255, 0.02)" }}>
+              <div style={{ width: "100%", height: "160px", borderRadius: "10px", overflow: "hidden", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}` }}>
                 {business.imageUrl ? (
                   <img 
                     src={business.imageUrl} 
@@ -253,7 +255,7 @@ export default function BusinessManagement() {
                     style={{ width: "100%", height: "100%", objectFit: "cover" }} 
                   />
                 ) : (
-                  <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#52525b", fontSize: "12px", fontWeight: 600 }}>
+                  <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: colors.textMuted, fontSize: "12px", fontWeight: 600 }}>
                     SIN IMAGEN DE PORTADA
                   </div>
                 )}
@@ -261,28 +263,28 @@ export default function BusinessManagement() {
 
               {/* CUERPO CENTRAL DE TEXTO */}
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#ffffff", margin: 0 }}>
+                <h3 style={{ fontSize: "18px", fontWeight: 700, color: colors.text, margin: 0 }}>
                   {business.name}
                 </h3>
                 
-                <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#a1a1aa", fontSize: "13px" }}>
-                  <MapPin size={13} style={{ color: "#52525b" }} />
-                  <span>{business.city || "Pasto"} • <span style={{ color: "#71717a" }}>{business.address}</span></span>
+                <div style={{ display: "flex", alignItems: "center", gap: "6px", color: colors.textMuted, fontSize: "13px" }}>
+                  <MapPin size={13} style={{ color: colors.textMuted }} />
+                  <span>{business.city || "Pasto"} • <span style={{ color: colors.textMuted }}>{business.address}</span></span>
                 </div>
               </div>
 
               {/* CONTADORES MÉTRICOS EN LA BASE */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", paddingTop: "4px" }}>
                 <div>
-                  <span style={{ fontSize: "11px", color: "#71717a", display: "block", marginBottom: "2px" }}>Recursos</span>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", fontWeight: 700, color: "#ffffff" }}>
+                  <span style={{ fontSize: "11px", color: colors.textMuted, display: "block", marginBottom: "2px" }}>Recursos</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", fontWeight: 700, color: colors.text }}>
                     <Layers size={14} style={{ color: "#3b82f6" }} />
                     <span>{business.totalResources || 0}</span>
                   </div>
                 </div>
 
                 <div style={{ textAlign: "right" }}>
-                  <span style={{ fontSize: "11px", color: "#71717a", display: "block", marginBottom: "2px" }}>Reservas</span>
+                  <span style={{ fontSize: "11px", color: colors.textMuted, display: "block", marginBottom: "2px" }}>Reservas</span>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "14px", fontWeight: 700, color: "#10b981", justifyContent: "flex-end" }}>
                     <CalendarCheck size={14} />
                     <span>{business.totalReservations || 0}</span>
@@ -302,10 +304,10 @@ export default function BusinessManagement() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: actionHover?.id === business.id && actionHover?.btn === "toggle" ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.03)",
+                    backgroundColor: actionHover?.id === business.id && actionHover?.btn === "toggle" ? colors.border : colors.bgInput,
                     border: "none",
                     borderRadius: "8px",
-                    color: "#ffffff",
+                    color: colors.text,
                     padding: "8px",
                     cursor: "pointer",
                     transition: "all 0.15s",
@@ -324,10 +326,10 @@ export default function BusinessManagement() {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "6px",
-                    backgroundColor: actionHover?.id === business.id && actionHover?.btn === "edit" ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.03)",
+                    backgroundColor: actionHover?.id === business.id && actionHover?.btn === "edit" ? colors.border : colors.bgInput,
                     border: "none",
                     borderRadius: "8px",
-                    color: "#ffffff",
+                    color: colors.text,
                     padding: "8px 16px",
                     fontSize: "13px",
                     fontWeight: 600,
@@ -348,10 +350,10 @@ export default function BusinessManagement() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: actionHover?.id === business.id && actionHover?.btn === "delete" ? "rgba(239, 68, 68, 0.15)" : "rgba(255, 255, 255, 0.03)",
+                    backgroundColor: actionHover?.id === business.id && actionHover?.btn === "delete" ? "rgba(239, 68, 68, 0.15)" : colors.bgInput,
                     border: "none",
                     borderRadius: "8px",
-                    color: actionHover?.id === business.id && actionHover?.btn === "delete" ? "#ef4444" : "#a1a1aa",
+                    color: actionHover?.id === business.id && actionHover?.btn === "delete" ? "#ef4444" : colors.textMuted,
                     padding: "8px 12px",
                     cursor: "pointer",
                     transition: "all 0.15s"

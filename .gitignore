@@ -19,3 +19,4 @@ reservas-web/.env
 *.njsproj
 *.sln
 node_modules
+AGENTS.md

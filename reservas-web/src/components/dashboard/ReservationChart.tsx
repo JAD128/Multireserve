@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../../api/axios";
+import { useTheme } from "../../context/ThemeContext";
 
 interface MonthlyData {
   month: string;
@@ -8,6 +9,7 @@ interface MonthlyData {
 }
 
 export function ReservationChart() {
+  const { colors } = useTheme();
   const [monthlyStats, setMonthlyStats] = useState<MonthlyData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -45,7 +47,7 @@ export function ReservationChart() {
   if (loading) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "200px" }}>
-        <span style={{ fontSize: "12px", color: "#71717a" }}>Analizando métricas temporales...</span>
+        <span style={{ fontSize: "12px", color: colors.textMuted }}>Analizando métricas temporales...</span>
       </div>
     );
   }
@@ -53,13 +55,13 @@ export function ReservationChart() {
   if (monthlyStats.length === 0) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "200px" }}>
-        <span style={{ fontSize: "12px", color: "#71717a" }}>Sin registros de actividad mensual.</span>
+        <span style={{ fontSize: "12px", color: colors.textMuted }}>Sin registros de actividad mensual.</span>
       </div>
     );
   }
 
   return (
-    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", height: "180px", padding: "24px 12px 0", backgroundColor: "rgba(0,0,0,0.2)", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.04)", gap: "4px" }}>
+    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", height: "180px", padding: "24px 12px 0", backgroundColor: colors.bgCard, borderRadius: "12px", border: `1px solid ${colors.border}`, gap: "4px", transition: "background 0.2s, border 0.2s" }}>
       {monthlyStats.map((item, index) => (
         <div key={index} style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1, height: "100%", justifyContent: "flex-end", position: "relative" }}>
           <div
@@ -86,13 +88,13 @@ export function ReservationChart() {
               top: "-28px",
               left: "50%",
               transform: "translateX(-50%)",
-              backgroundColor: "#18181b",
-              color: "#fff",
+              backgroundColor: colors.bgCard,
+              color: colors.text,
               fontSize: "11px",
               fontWeight: 600,
               padding: "2px 8px",
               borderRadius: "4px",
-              border: "1px solid rgba(255,255,255,0.06)",
+              border: `1px solid ${colors.border}`,
               whiteSpace: "nowrap",
               opacity: 0,
               transition: "opacity 0.15s",
@@ -101,7 +103,7 @@ export function ReservationChart() {
             className="chart-tooltip"
             >{item.reservations} {item.reservations === 1 ? "reserva" : "reservas"}</div>
           </div>
-          <span style={{ fontSize: "11px", color: "#71717a", fontWeight: 500, marginTop: "8px" }}>
+          <span style={{ fontSize: "11px", color: colors.textMuted, fontWeight: 500, marginTop: "8px" }}>
             {item.month}
           </span>
         </div>

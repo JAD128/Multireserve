@@ -9,9 +9,11 @@ import type { Business } from "../../types/Business";
 import type { Resource } from "../../hooks/useResources";
 
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 export default function BusinessDetail() {
   const { user } = useAuth();
+  const { colors } = useTheme();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [business, setBusiness] = useState<Business | null>(null);
@@ -85,7 +87,7 @@ export default function BusinessDetail() {
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", gap: "16px" }}>
         <style>{`@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}`}</style>
         <div style={{ width: "40px", height: "40px", borderRadius: "50%", border: "3px solid rgba(37, 99, 235, 0.1)", borderTopColor: "#2563eb", animation: "spin 0.8s linear infinite" }} />
-        <span style={{ fontSize: "14px", color: "#a1a1aa", fontWeight: 500 }}>Cargando negocio...</span>
+        <span style={{ fontSize: "14px", color: colors.textMuted, fontWeight: 500 }}>Cargando negocio...</span>
       </div>
     );
   }
@@ -93,20 +95,20 @@ export default function BusinessDetail() {
   if (!business) {
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 20px", gap: "12px" }}>
-        <Inbox size={44} style={{ color: "#52525b" }} />
-        <p style={{ fontSize: "16px", fontWeight: 700, color: "#a1a1aa", margin: 0 }}>Negocio no encontrado</p>
+        <Inbox size={44} style={{ color: colors.textMuted }} />
+        <p style={{ fontSize: "16px", fontWeight: 700, color: colors.textMuted, margin: 0 }}>Negocio no encontrado</p>
       </div>
     );
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "28px", width: "100%", boxSizing: "border-box" }}>
-      <button onClick={() => navigate("/client/catalog")} style={{ display: "flex", alignItems: "center", gap: "8px", backgroundColor: "transparent", border: "none", color: "#a1a1aa", fontSize: "14px", cursor: "pointer", padding: 0, width: "fit-content" }}>
+      <button onClick={() => navigate("/client/catalog")} style={{ display: "flex", alignItems: "center", gap: "8px", backgroundColor: "transparent", border: "none", color: colors.textMuted, fontSize: "14px", cursor: "pointer", padding: 0, width: "fit-content" }}>
         <ArrowLeft size={16} />
         Volver al catálogo
       </button>
 
-      <div style={{ backgroundColor: "rgba(23, 23, 23, 0.6)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "16px", overflow: "hidden" }}>
+      <div style={{ backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "16px", overflow: "hidden", transition: "background-color 0.3s ease" }}>
         <img src={business.imageUrl || "https://placehold.co/1200x400"} alt={business.name} style={{ width: "100%", height: "224px", objectFit: "cover", display: "block" }} />
         <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px" }}>
@@ -114,24 +116,24 @@ export default function BusinessDetail() {
               <span style={{ fontSize: "10px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", padding: "3px 10px", borderRadius: "9999px", backgroundColor: "rgba(37, 99, 235, 0.1)", color: "#60a5fa", border: "1px solid rgba(37, 99, 235, 0.2)", width: "fit-content" }}>
                 {business.category}
               </span>
-              <h1 style={{ fontSize: "28px", fontWeight: 800, color: "#ffffff", margin: 0, letterSpacing: "-0.5px" }}>{business.name}</h1>
+              <h1 style={{ fontSize: "28px", fontWeight: 800, color: colors.text, margin: 0, letterSpacing: "-0.5px" }}>{business.name}</h1>
             </div>
-            <span style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "13px", color: "#a1a1aa", whiteSpace: "nowrap" }}>
-              <MapPin size={14} style={{ color: "#52525b" }} />
+            <span style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "13px", color: colors.textMuted, whiteSpace: "nowrap" }}>
+              <MapPin size={14} style={{ color: colors.textMuted }} />
               {business.city}
             </span>
           </div>
-          <p style={{ fontSize: "14px", color: "#a1a1aa", margin: 0, lineHeight: 1.6 }}>{business.description}</p>
+          <p style={{ fontSize: "14px", color: colors.textMuted, margin: 0, lineHeight: 1.6 }}>{business.description}</p>
         </div>
       </div>
 
-      <h2 style={{ fontSize: "22px", fontWeight: 700, color: "#ffffff", margin: 0 }}>Recursos Disponibles</h2>
+      <h2 style={{ fontSize: "22px", fontWeight: 700, color: colors.text, margin: 0 }}>Recursos Disponibles</h2>
 
       {resources.length === 0 ? (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 20px", gap: "12px", backgroundColor: "rgba(23, 23, 23, 0.4)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "16px" }}>
-          <Inbox size={44} style={{ color: "#52525b" }} />
-          <p style={{ fontSize: "16px", fontWeight: 700, color: "#a1a1aa", margin: 0 }}>Sin recursos disponibles</p>
-          <p style={{ fontSize: "13px", color: "#71717a", margin: 0 }}>Este negocio no tiene recursos disponibles actualmente.</p>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 20px", gap: "12px", backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "16px" }}>
+          <Inbox size={44} style={{ color: colors.textMuted }} />
+          <p style={{ fontSize: "16px", fontWeight: 700, color: colors.textMuted, margin: 0 }}>Sin recursos disponibles</p>
+          <p style={{ fontSize: "13px", color: colors.textMuted, margin: 0 }}>Este negocio no tiene recursos disponibles actualmente.</p>
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "20px" }}>
@@ -146,8 +148,8 @@ export default function BusinessDetail() {
                   setEndTime("");
                 }}
                 style={{
-                  backgroundColor: "rgba(23, 23, 23, 0.6)",
-                  border: isSelected ? "1px solid rgba(37, 99, 235, 0.5)" : "1px solid rgba(255, 255, 255, 0.04)",
+                  backgroundColor: colors.bgCard,
+                  border: isSelected ? "1px solid rgba(37, 99, 235, 0.5)" : `1px solid ${colors.border}`,
                   borderRadius: "16px",
                   padding: "20px",
                   cursor: "pointer",
@@ -157,12 +159,12 @@ export default function BusinessDetail() {
                   gap: "12px",
                   boxShadow: isSelected ? "0 0 0 1px rgba(37, 99, 235, 0.3)" : "none"
                 }}
-                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.12)"; }}
-                onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.04)"; }}
+                onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.borderColor = colors.border; }}
+                onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.borderColor = colors.border; }}
               >
                 <img src={resource.imageUrl || "https://placehold.co/400x300"} alt={resource.name} style={{ width: "100%", height: "144px", objectFit: "cover", borderRadius: "12px", display: "block" }} />
-                <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#ffffff", margin: 0 }}>{resource.name}</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: "#a1a1aa" }}>
+                <h3 style={{ fontSize: "18px", fontWeight: 700, color: colors.text, margin: 0 }}>{resource.name}</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "13px", color: colors.textMuted }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <Tag size={14} style={{ color: "#3b82f6" }} />
                     <span>{resource.type === "COURT" ? "Cancha" : resource.type === "TABLE" ? "Mesa" : resource.type === "ROOM" ? "Salón" : resource.type}</span>
@@ -173,7 +175,7 @@ export default function BusinessDetail() {
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <DollarSign size={14} style={{ color: "#3b82f6" }} />
-                    <span style={{ color: "#ffffff", fontWeight: 700 }}>${resource.pricePerHour.toLocaleString()} / hora</span>
+                    <span style={{ color: colors.text, fontWeight: 700 }}>${resource.pricePerHour.toLocaleString()} / hora</span>
                   </div>
                   {resource.openingHour && resource.closingHour && (
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -183,7 +185,7 @@ export default function BusinessDetail() {
                   )}
                 </div>
                 {resource.description && (
-                  <p style={{ fontSize: "12px", color: "#71717a", margin: 0, lineHeight: 1.5 }}>{resource.description}</p>
+                  <p style={{ fontSize: "12px", color: colors.textMuted, margin: 0, lineHeight: 1.5 }}>{resource.description}</p>
                 )}
               </div>
             );
@@ -209,14 +211,14 @@ export default function BusinessDetail() {
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              backgroundColor: "#18181b", border: "1px solid rgba(255,255,255,0.08)",
+              backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`,
               borderRadius: "20px", padding: "28px", width: "100%", maxWidth: "480px",
               display: "flex", flexDirection: "column", gap: "22px",
               maxHeight: "90vh", overflowY: "auto", boxShadow: "0 25px 80px -12px rgba(0,0,0,0.9)"
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ fontSize: "20px", fontWeight: 700, color: "#ffffff", margin: 0 }}>
+              <h3 style={{ fontSize: "20px", fontWeight: 700, color: colors.text, margin: 0 }}>
                 Reservar: {selectedResource.name}
               </h3>
               <button
@@ -226,33 +228,33 @@ export default function BusinessDetail() {
                   setStartTime("");
                   setEndTime("");
                 }}
-                style={{ background: "none", border: "none", color: "#71717a", cursor: "pointer", fontSize: "22px", lineHeight: 1, padding: "4px" }}
+                style={{ background: "none", border: "none", color: colors.textMuted, cursor: "pointer", fontSize: "22px", lineHeight: 1, padding: "4px" }}
               >
                 ✕
               </button>
             </div>
 
             <div>
-              <label style={{ fontSize: "12px", fontWeight: 600, color: "#a1a1aa", display: "block", marginBottom: "8px" }}>Fecha</label>
+              <label style={{ fontSize: "12px", fontWeight: 600, color: colors.textMuted, display: "block", marginBottom: "8px" }}>Fecha</label>
               <CalendarPicker value={reservationDate} onChange={setReservationDate} min={new Date().toISOString().split("T")[0]} />
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label style={{ fontSize: "12px", fontWeight: 600, color: "#a1a1aa" }}>Hora inicio</label>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: colors.textMuted }}>Hora inicio</label>
                 <TimePicker value={startTime} onChange={setStartTime} minTime={selectedResource.openingHour} maxTime={selectedResource.closingHour} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label style={{ fontSize: "12px", fontWeight: 600, color: "#a1a1aa" }}>Hora fin</label>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: colors.textMuted }}>Hora fin</label>
                 <TimePicker value={endTime} onChange={setEndTime} minTime={selectedResource.openingHour} maxTime={selectedResource.closingHour} />
               </div>
             </div>
 
             {reservationDate && startTime && endTime && (
-              <div style={{ backgroundColor: "rgba(0, 0, 0, 0.3)", border: "1px solid rgba(255, 255, 255, 0.04)", borderRadius: "12px", padding: "16px", fontSize: "14px" }}>
-                <p style={{ color: "#a1a1aa", margin: 0 }}>
+              <div style={{ backgroundColor: "rgba(0, 0, 0, 0.3)", border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "16px", fontSize: "14px" }}>
+                <p style={{ color: colors.textMuted, margin: 0 }}>
                   Total estimado:{" "}
-                  <span style={{ color: "#ffffff", fontWeight: 700 }}>
+                  <span style={{ color: colors.text, fontWeight: 700 }}>
                     ${((Math.max(0, parseInt(endTime.split(":")[0]) - parseInt(startTime.split(":")[0]))) * selectedResource.pricePerHour).toLocaleString()} COP
                   </span>
                 </p>

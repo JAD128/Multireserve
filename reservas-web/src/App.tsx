@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import { ThemeProvider } from "./context/ThemeContext";
 
 // Layout principal
 import MainLayout from "./layouts/MainLayout";
@@ -69,6 +70,7 @@ function App() {
         }}
       />
 
+    <ThemeProvider>
       <Routes>
         {/* Redirección inicial */}
         <Route path="/" element={<Navigate to="/login" replace />} />
@@ -120,6 +122,7 @@ function App() {
         {/* Comodín para rutas no encontradas o accesos no autorizados */}
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+    </ThemeProvider>
     </>
   );
 }

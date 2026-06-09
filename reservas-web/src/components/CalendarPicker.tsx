@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
 
 interface Props {
   value: string;
@@ -11,6 +12,7 @@ const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto
 const DAYS = ["Do","Lu","Ma","Mi","Ju","Vi","Sa"];
 
 export default function CalendarPicker({ value, onChange, min }: Props) {
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
   const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0, width: 0 });
@@ -99,14 +101,14 @@ export default function CalendarPicker({ value, onChange, min }: Props) {
   return (
     <>
       <div ref={triggerRef} onClick={openCalendar} style={{ position: "relative", display: "flex", alignItems: "center", cursor: "pointer" }}>
-        <Calendar size={16} style={{ position: "absolute", left: "12px", color: "#71717a", pointerEvents: "none" }} />
+        <Calendar size={16} style={{ position: "absolute", left: "12px", color: colors.textMuted, pointerEvents: "none" }} />
         <input
           type="text"
           readOnly
           value={value ? formatDisplay(value) : ""}
           placeholder="Seleccionar fecha"
           required
-          style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px 12px 12px 38px", color: "#ffffff", outline: "none", fontSize: "14px", boxSizing: "border-box", cursor: "pointer" }}
+          style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px 12px 12px 38px", color: colors.text, outline: "none", fontSize: "14px", boxSizing: "border-box", cursor: "pointer", transition: "background 0.2s, border 0.2s, color 0.2s" }}
         />
       </div>
 
@@ -115,30 +117,30 @@ export default function CalendarPicker({ value, onChange, min }: Props) {
           id="calendar-popover"
           style={{
             position: "fixed", top: popoverPos.top, left: popoverPos.left, zIndex: 99999,
-            backgroundColor: "#1a1a1a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", padding: "14px",
-            boxShadow: "0 20px 60px -12px rgba(0,0,0,0.8)", width: "280px", userSelect: "none"
+            backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "14px",
+            boxShadow: "0 20px 60px -12px rgba(0,0,0,0.8)", width: "280px", userSelect: "none", transition: "background 0.2s, border 0.2s"
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <button type="button" onClick={goPrev} style={{ background: "none", border: "none", color: "#a1a1aa", cursor: "pointer", padding: "4px", borderRadius: "6px", display: "flex", alignItems: "center" }}
-              onMouseEnter={(e) => e.currentTarget.style.color = "#ffffff"}
-              onMouseLeave={(e) => e.currentTarget.style.color = "#a1a1aa"}
+            <button type="button" onClick={goPrev} style={{ background: "none", border: "none", color: colors.textMuted, cursor: "pointer", padding: "4px", borderRadius: "6px", display: "flex", alignItems: "center", transition: "color 0.2s" }}
+              onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+              onMouseLeave={(e) => e.currentTarget.style.color = colors.textMuted}
             >
               <ChevronLeft size={18} />
             </button>
-            <span style={{ fontSize: "14px", fontWeight: 700, color: "#ffffff" }}>
+            <span style={{ fontSize: "14px", fontWeight: 700, color: colors.text }}>
               {MONTHS[viewMonth]} {viewYear}
             </span>
-            <button type="button" onClick={goNext} style={{ background: "none", border: "none", color: "#a1a1aa", cursor: "pointer", padding: "4px", borderRadius: "6px", display: "flex", alignItems: "center" }}
-              onMouseEnter={(e) => e.currentTarget.style.color = "#ffffff"}
-              onMouseLeave={(e) => e.currentTarget.style.color = "#a1a1aa"}
+            <button type="button" onClick={goNext} style={{ background: "none", border: "none", color: colors.textMuted, cursor: "pointer", padding: "4px", borderRadius: "6px", display: "flex", alignItems: "center", transition: "color 0.2s" }}
+              onMouseEnter={(e) => e.currentTarget.style.color = colors.text}
+              onMouseLeave={(e) => e.currentTarget.style.color = colors.textMuted}
             >
               <ChevronRight size={18} />
             </button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "2px", textAlign: "center" }}>
             {DAYS.map(d => (
-              <span key={d} style={{ fontSize: "10px", fontWeight: 700, color: "#52525b", padding: "4px 0" }}>{d}</span>
+              <span key={d} style={{ fontSize: "10px", fontWeight: 700, color: colors.textMuted, padding: "4px 0" }}>{d}</span>
             ))}
             {Array.from({ length: startDay }).map((_, i) => (
               <div key={`e-${i}`} />
@@ -155,16 +157,16 @@ export default function CalendarPicker({ value, onChange, min }: Props) {
                   onClick={() => handleDayClick(day)}
                   style={{
                     background: sel ? "#2563eb" : "transparent",
-                    border: tod && !sel ? "1px solid rgba(255,255,255,0.15)" : "none",
-                    color: disabled ? "#3f3f46" : sel ? "#ffffff" : "#e4e4e7",
+                    border: tod && !sel ? `1px solid ${colors.borderHover}` : "none",
+                    color: disabled ? colors.textMuted : sel ? colors.text : colors.textSecondary,
                     cursor: disabled ? "not-allowed" : "pointer",
                     padding: "6px 0",
                     borderRadius: "8px",
                     fontSize: "13px",
                     fontWeight: sel ? 700 : 500,
-                    transition: "all 0.1s",
+                    transition: "all 0.1s, background 0.2s, color 0.2s",
                   }}
-                  onMouseEnter={(e) => { if (!disabled && !sel) e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)"; }}
+                  onMouseEnter={(e) => { if (!disabled && !sel) e.currentTarget.style.backgroundColor = colors.borderHover; }}
                   onMouseLeave={(e) => { if (!disabled && !sel) e.currentTarget.style.backgroundColor = "transparent"; }}
                 >
                   {day}

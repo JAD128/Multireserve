@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { Clock } from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
 
 interface Props {
   value: string;
@@ -22,6 +23,7 @@ function fmtTime(minutes: number): string {
 }
 
 export default function TimePicker({ value, onChange, required, placeholder = "Seleccionar hora", minTime, maxTime }: Props) {
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -71,14 +73,14 @@ export default function TimePicker({ value, onChange, required, placeholder = "S
   return (
     <>
       <div ref={triggerRef} onClick={() => setOpen(true)} style={{ position: "relative", display: "flex", alignItems: "center", cursor: "pointer" }}>
-        <Clock size={16} style={{ position: "absolute", left: "12px", color: "#71717a", pointerEvents: "none" }} />
+        <Clock size={16} style={{ position: "absolute", left: "12px", color: colors.textMuted, pointerEvents: "none" }} />
         <input
           type="text"
           readOnly
           value={value || ""}
           placeholder={placeholder}
           required={required}
-          style={{ width: "100%", backgroundColor: "#111111", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "8px", padding: "12px 12px 12px 38px", color: "#ffffff", outline: "none", fontSize: "14px", boxSizing: "border-box", cursor: "pointer" }}
+          style={{ width: "100%", backgroundColor: colors.bgInput, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "12px 12px 12px 38px", color: colors.text, outline: "none", fontSize: "14px", boxSizing: "border-box", cursor: "pointer", transition: "background 0.2s, border 0.2s, color 0.2s" }}
         />
       </div>
 
@@ -87,14 +89,14 @@ export default function TimePicker({ value, onChange, required, placeholder = "S
           id="timepicker-popover"
           style={{
             position: "fixed", top: popoverPos.top, left: popoverPos.left, zIndex: 99999,
-            backgroundColor: "#1a1a1a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", padding: "6px",
+            backgroundColor: colors.bgCard, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "6px",
             boxShadow: "0 20px 60px -12px rgba(0,0,0,0.8)", width: "160px", maxHeight: "260px", overflowY: "auto",
-            userSelect: "none", scrollbarWidth: "thin", scrollbarColor: "#3f3f46 #1a1a1a"
+            userSelect: "none", scrollbarWidth: "thin", scrollbarColor: `${colors.textMuted} ${colors.bgCard}`, transition: "background 0.2s, border 0.2s"
           }}
         >
           <div ref={listRef}>
             {times.length === 0 ? (
-              <div style={{ padding: "16px", textAlign: "center", color: "#52525b", fontSize: "13px" }}>
+              <div style={{ padding: "16px", textAlign: "center", color: colors.textMuted, fontSize: "13px" }}>
                 No hay horarios disponibles
               </div>
             ) : (
@@ -107,10 +109,10 @@ export default function TimePicker({ value, onChange, required, placeholder = "S
                     onClick={() => handleSelect(t)}
                     style={{
                       padding: "10px 14px", borderRadius: "8px", cursor: "pointer",
-                      color: active ? "#ffffff" : "#e4e4e7", fontWeight: active ? 700 : 500,
-                      fontSize: "14px", backgroundColor: active ? "#2563eb" : "transparent", transition: "all 0.1s",
+                      color: active ? colors.text : colors.textSecondary, fontWeight: active ? 700 : 500,
+                      fontSize: "14px", backgroundColor: active ? "#2563eb" : "transparent", transition: "all 0.1s, background 0.2s, color 0.2s",
                     }}
-                    onMouseEnter={(e) => { if (!active) e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)"; }}
+                    onMouseEnter={(e) => { if (!active) e.currentTarget.style.backgroundColor = colors.borderHover; }}
                     onMouseLeave={(e) => { if (!active) e.currentTarget.style.backgroundColor = "transparent"; }}
                   >
                     {t}
